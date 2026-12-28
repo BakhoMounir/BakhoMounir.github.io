@@ -1,0 +1,165 @@
+---
+import ProjectLayout from '@layouts/ProjectLayout.astro';
+import MetricBarChart from '@components/charts/MetricBarChart';
+import { projects } from '@data/projects';
+import { enterpriseRetrievalBenchmarks } from '@data/benchmarks/index';
+
+const proj = projects.find((p) => p.slug === 'enterprise-policy-assistant')!;
+---
+
+<ProjectLayout
+  title={proj.title}
+  shortTitle={proj.shortTitle}
+  description={proj.summary}
+  year={proj.year}
+  status="Completed · Educational Prototype"
+  technologies={proj.technologies}
+  githubUrl={proj.githubUrl}
+>
+  <div class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] p-4 text-sm text-[var(--text-primary)]">
+    <strong>Scope Note:</strong> Independent educational prototype developed for a university
+    Agentic AI course. Publicly available corporate compliance policies are used strictly as an
+    academic case study; this is not an official corporate product.
+  </div>
+
+  <h2>Problem Statement</h2>
+  <p>
+    Single-pass RAG chatbots frequently fail in compliance settings: they blend external advisory
+    guidance with binding internal policies, fabricate citations or numerical thresholds, ignore
+    effective dates, and execute downstream workflow actions without human verification. This
+    project investigates how deterministic authority separation, hybrid retrieval, and a bounded
+    three-agent workflow can make policy compliance assistance auditable across both English and
+    Arabic queries.
+  </p>
+
+  <h2>Three-Agent &amp; FastMCP Architecture</h2>
+  <p>
+    All documents, versions, chunks, 384-dimensional multilingual embeddings
+    (<code>intfloat/multilingual-e5-small</code>), weighted GIN <code>tsvector</code> indexes,
+    traces, and ticket confirmations reside in a single PostgreSQL 16 + <code>pgvector</code>
+    database. Tool access is split across two custom FastMCP STDIO servers: a read-only
+    <code>policy-knowledge-server</code> (7 tools) and a guarded{' '}
+    <code>enterprise-workflow-server</code> (5 tools).
+  </p>
+
+  <!-- Original SVG Three-Agent Architecture -->
+  <figure class="surface-card my-6 p-4 sm:p-5" aria-label="Three-agent policy assistant architecture diagram">
+    <svg
+      viewBox="0 0 740 185"
+      class="h-auto w-full"
+      role="img"
+      aria-label="Three-agent workflow: User query in Arabic or English enters Policy Case Coordinator, which delegates read-only retrieval to Policy Research Specialist via PostgreSQL and pgvector FastMCP server, then passes raw EvidenceBundle to Independent Compliance Reviewer, ending in deterministic citation verification and human approval before ticket creation."
+    >
+      <defs>
+        <marker id="ep-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="24" width="160" height="72" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4" />
+      <text x="90" y="47" text-anchor="middle" fill="var(--accent)" font-size="9.5" font-family="var(--font-mono)" font-weight="600">AGENT 1</text>
+      <text x="90" y="65" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="600">Case Coordinator</text>
+      <text x="90" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="9.2">Extracts CaseFacts &amp; Plan</text>
+
+      <line x1="170" y1="60" x2="198" y2="60" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#ep-arrow)" />
+
+      <rect x="202" y="24" width="170" height="72" rx="5" fill="var(--surface-subtle)" stroke="var(--border-strong)" stroke-width="1.4" />
+      <text x="287" y="47" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)" font-weight="600">AGENT 2 (READ-ONLY)</text>
+      <text x="287" y="65" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="600">Research Specialist</text>
+      <text x="287" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="9.2">Hybrid FTS + pgvector RAG</text>
+
+      <line x1="372" y1="60" x2="400" y2="60" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#ep-arrow)" />
+
+      <rect x="404" y="24" width="164" height="72" rx="5" fill="var(--accent-secondary-soft)" stroke="var(--accent-secondary)" stroke-width="1.4" />
+      <text x="486" y="47" text-anchor="middle" fill="var(--accent-secondary)" font-size="9.5" font-family="var(--font-mono)" font-weight="600">AGENT 3</text>
+      <text x="486" y="65" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="600">Compliance Reviewer</text>
+      <text x="486" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="9.2">Raw Evidence + Status</text>
+
+      <line x1="568" y1="60" x2="596" y2="60" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#ep-arrow)" />
+
+      <rect x="600" y="24" width="130" height="72" rx="5" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.4" />
+      <text x="665" y="52" text-anchor="middle" fill="var(--text-primary)" font-size="10.5" font-weight="600">Human Approval</text>
+      <text x="665" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="9.2">Citation Guardrail</text>
+      <text x="665" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="9.2">+ Ticket Creation</text>
+
+      <!-- Bottom MCP + Postgres Layer -->
+      <rect x="202" y="124" width="366" height="44" rx="5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3" />
+      <text x="385" y="144" text-anchor="middle" fill="var(--text-primary)" font-size="10.5" font-weight="600">
+        PostgreSQL 16 + pgvector (17 Docs, 699 Chunks) · 2 FastMCP STDIO Servers
+      </text>
+      <text x="385" y="159" text-anchor="middle" fill="var(--text-muted)" font-size="9.2">
+        Groq Inference · OpenAI Agents SDK · Deterministic chunk_id &amp; Authority Checks
+      </text>
+
+      <line x1="287" y1="96" x2="287" y2="124" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="3 3" />
+      <line x1="486" y1="96" x2="486" y2="124" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="3 3" />
+    </svg>
+    <figcaption class="mt-2 text-xs text-[var(--text-muted)]">
+      Bounded Plan-Execute-Observe-Review workflow separating read-only policy lookup from human-confirmed workflow mutations.
+    </figcaption>
+  </figure>
+
+  <h2>Retrieval Evaluation (50 Bilingual Queries)</h2>
+  <p>
+    We evaluated four retrieval configurations on 50 grounded English and Arabic queries mapped to
+    54 validated gold chunk IDs. Notably, <strong>Fixed Hybrid RRF (0.50 / 0.50)</strong> achieved{' '}
+    <strong>74% Hit@5</strong>, outperforming <strong>Document-Specific Hybrid Weighting (58% Hit@5)</strong>
+    because strict <code>AND</code> semantics in <code>websearch_to_tsquery</code> penalized
+    lexical matching on longer natural-language queries when document-specific weighting amplified
+    sparse lexical scores.
+  </p>
+
+  <MetricBarChart
+    client:visible
+    title="Primary Hybrid Weighting Comparison (Hit@5)"
+    subtitle="Hit@5 measures whether at least one gold chunk appears in the top 5 results (distinct from Precision@5 and Recall@5)"
+    dataset={enterpriseRetrievalBenchmarks.dataset}
+    metricName="Hit@5"
+    maxValue={100}
+    unit="%"
+    data={enterpriseRetrievalBenchmarks.primaryComparison.map((m, idx) => ({
+      label: m.name,
+      value: m.hitAt5Percent,
+      displayValue: m.hitAt5Percent.toFixed(0),
+      secondaryInfo: `Precision@5: ${m.precisionAt5.toFixed(3)} · Recall@5: ${m.recallAt5.toFixed(3)} · nDCG@10: ${m.ndcg10.toFixed(4)}`,
+      highlight: idx === 0,
+    }))}
+    source={enterpriseRetrievalBenchmarks.source}
+    limitations={enterpriseRetrievalBenchmarks.limitations}
+    csvFilename="enterprise_policy_retrieval_hit5.csv"
+  />
+
+  <h3>Full Retrieval Baseline Breakdown (R1–R4)</h3>
+  <div class="data-table-wrap my-5">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Variant</th>
+          <th class="num">Hit@5</th>
+          <th class="num">Precision@5</th>
+          <th class="num">Recall@5</th>
+          <th class="num">MRR@10</th>
+          <th class="num">nDCG@10</th>
+        </tr>
+      </thead>
+      <tbody>
+        {enterpriseRetrievalBenchmarks.allVariants.map((row) => (
+          <tr>
+            <td>{row.name}</td>
+            <td class="num font-semibold">{row.hitAt5Percent.toFixed(0)}%</td>
+            <td class="num">{row.precisionAt5.toFixed(4)}</td>
+            <td class="num">{row.recallAt5.toFixed(4)}</td>
+            <td class="num">{row.mrr10.toFixed(4)}</td>
+            <td class="num">{row.ndcg10.toFixed(4)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Verification &amp; Testing</h2>
+  <ul>
+    <li><strong>14 / 14</strong> unit and real PostgreSQL integration tests passed in the documented version.</li>
+    <li>Deterministic guardrails verify every cited <code>chunk_id</code> against PostgreSQL, enforce effective/superseded dates, and bind human ticket confirmation to exact <code>(case_id, packet_revision)</code>.</li>
+  </ul>
+</ProjectLayout>

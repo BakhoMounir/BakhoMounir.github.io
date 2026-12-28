@@ -1,0 +1,113 @@
+---
+import ProjectLayout from '@layouts/ProjectLayout.astro';
+import MetricBarChart from '@components/charts/MetricBarChart';
+import { projects } from '@data/projects';
+import { eurosatBenchmarks } from '@data/benchmarks/index';
+
+const proj = projects.find((p) => p.slug === 'eurosat-land-cover-classification')!;
+---
+
+<ProjectLayout
+  title={proj.title}
+  shortTitle={proj.shortTitle}
+  description={proj.summary}
+  year={proj.year}
+  status="Completed"
+  technologies={proj.technologies}
+  githubUrl={proj.githubUrl}
+>
+  <h2>Problem &amp; Experimental Questions</h2>
+  <p>
+    Satellite land-cover patches (64 × 64 RGB) differ substantially from natural web photographs.
+    This study evaluates how frozen pretrained vision embeddings (<strong>DINOv2 ViT-S/14</strong>
+    and <strong>CLIP ViT-B/32</strong>) compare against classical hand-crafted descriptors
+    (<strong>HOG</strong>, RGB color histograms, and <strong>LBP</strong>) and raw pixels when
+    holding the linear classifier fixed (One-vs-Rest L2-regularized logistic regression), and how
+    linear probes compare against non-parametric <strong>K-NN</strong> on frozen embeddings.
+  </p>
+
+  <h2>Dataset &amp; Leakage-Free Split</h2>
+  <p>
+    The evaluation uses <strong>10,500</strong> EuroSAT RGB images across four agricultural and
+    vegetation classes, partitioned with a stratified <strong>70% / 15% / 15%</strong> split
+    (<code>seed = 42</code>) performed strictly before feature extraction or scaling:
+  </p>
+
+  <div class="grid gap-4 sm:grid-cols-2 my-5">
+    <div class="surface-card p-4">
+      <p class="eyebrow m-0">Dataset Split (n = 10,500)</p>
+      <div class="mt-3 space-y-2 text-xs">
+        {eurosatBenchmarks.splitDistribution.map((s) => (
+          <div>
+            <div class="mb-1 flex justify-between">
+              <span class="font-medium text-[var(--text-primary)]">{s.name}</span>
+              <span class="tabular-nums font-mono">{s.count.toLocaleString()} images</span>
+            </div>
+            <div class="h-3 w-full rounded bg-[var(--surface-subtle)] border border-[var(--border)]">
+              <div class="h-full rounded-l bg-[var(--chart-accent)]" style={`width: ${(s.count / 10500) * 100}%`}></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="surface-card p-4">
+      <p class="eyebrow m-0">Class Distribution (4 Classes)</p>
+      <div class="mt-3 space-y-2 text-xs">
+        {eurosatBenchmarks.classDistribution.map((c) => (
+          <div>
+            <div class="mb-1 flex justify-between">
+              <span class="font-medium text-[var(--text-primary)]">{c.name}</span>
+              <span class="tabular-nums font-mono">{c.count.toLocaleString()}</span>
+            </div>
+            <div class="h-3 w-full rounded bg-[var(--surface-subtle)] border border-[var(--border)]">
+              <div class="h-full rounded-l bg-[var(--chart-secondary)]" style={`width: ${(c.count / 3000) * 100}%`}></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <h2>Feature Extraction &amp; Linear Probe Results</h2>
+  <MetricBarChart
+    client:visible
+    title={eurosatBenchmarks.title}
+    dataset={eurosatBenchmarks.dataset}
+    metricName="Test Macro-F1"
+    maxValue={1}
+    data={eurosatBenchmarks.models.map((m, idx) => ({
+      label: m.name,
+      value: m.macroF1,
+      displayValue: m.macroF1.toFixed(4),
+      secondaryInfo: `Test Accuracy: ${(m.accuracy * 100).toFixed(2)}% · ${m.family}`,
+      highlight: idx < 2,
+    }))}
+    source={eurosatBenchmarks.source}
+    limitations={eurosatBenchmarks.limitations}
+    csvFilename="eurosat_model_comparison.csv"
+  />
+
+  <h2>From-Scratch NumPy Logistic Regression Verification</h2>
+  <p>
+    To verify the linear-probe optimization directly, I implemented One-vs-Rest L2-regularized
+    logistic regression from scratch in NumPy using Nesterov-accelerated gradient descent and
+    finite-difference gradient checks. At equal regularization (<code>C = 0.01</code> on CLIP
+    embeddings), the custom NumPy solver converged to within <code>2.85e-5</code> maximum
+    coefficient difference and achieved <strong>100% validation prediction agreement</strong> with
+    <code>scikit-learn</code>.
+  </p>
+
+  <h2>Error &amp; Disagreement Analysis</h2>
+  <ul>
+    <li>
+      <strong>61 / 1,575 test disagreements (3.9%)</strong> between CLIP and DINOv2 linear probes
+      were manually reviewed: 28 correct only for CLIP, 31 correct only for DINOv2, and 2 wrong for
+      both (exact McNemar/sign test <code>p = 0.7948</code> — statistically indistinguishable on this split).
+    </li>
+    <li>
+      <code>PermanentCrop</code> was the hardest class across all models, primarily confused with
+      <code>AnnualCrop</code> under CLIP (20 of 63 errors) and with <code>HerbaceousVegetation</code>
+      under DINOv2 (22 of 60 errors).
+    </li>
+  </ul>
+</ProjectLayout>

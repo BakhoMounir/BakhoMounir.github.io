@@ -1,0 +1,193 @@
+---
+import { primaryNav, secondaryNav } from '@data/navigation';
+import { profile } from '@data/profile';
+import { withBase, isActivePath } from '@utils/url';
+
+const currentPath = Astro.url.pathname;
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-sm"
+>
+  <div class="site-container flex h-16 items-center justify-between gap-4">
+    <!-- Brand -->
+    <a
+      href={withBase('/')}
+      class="flex items-center gap-2.5 text-[var(--text-primary)] hover:text-[var(--accent)]"
+    >
+      <span
+        class="inline-flex h-8 w-8 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--surface)] font-serif text-sm font-bold tracking-tight text-[var(--text-primary)]"
+        aria-hidden="true"
+      >
+        {profile.initials}
+      </span>
+      <span class="font-serif text-base font-semibold tracking-tight sm:text-lg">
+        {profile.displayName}
+      </span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav aria-label="Primary navigation" class="hidden items-center gap-1 lg:flex">
+      {primaryNav.map((item) => {
+        const active = isActivePath(currentPath, item.href);
+        return (
+          <a
+            href={withBase(item.href)}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'rounded px-3 py-1.5 text-sm font-medium transition-colors',
+              active
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]',
+            ]}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <!-- Actions: Search, Theme Toggle, Mobile Menu -->
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        id="search-trigger-btn"
+        title="Search site (Ctrl+K)"
+        class="inline-flex items-center gap-2 rounded border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <span class="sr-only sm:not-sr-only">Search</span>
+        <kbd class="hidden rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] md:inline">
+          Ctrl K
+        </kbd>
+      </button>
+
+      <button
+        type="button"
+        id="theme-toggle-btn"
+        aria-label="Toggle light and dark theme"
+        class="inline-flex h-8 w-8 items-center justify-center rounded border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+      >
+        <svg id="icon-sun" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg id="icon-moon" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        class="inline-flex h-8 w-8 items-center justify-center rounded border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] lg:hidden"
+      >
+        <svg id="icon-menu-open" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+        <svg id="icon-menu-close" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div
+    id="mobile-nav-panel"
+    class="hidden border-t border-[var(--border)] bg-[var(--surface)] lg:hidden"
+  >
+    <nav aria-label="Mobile navigation" class="site-container flex flex-col gap-1 py-3">
+      {primaryNav.map((item) => {
+        const active = isActivePath(currentPath, item.href);
+        return (
+          <a
+            href={withBase(item.href)}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'rounded px-3 py-2 text-sm font-medium',
+              active
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]',
+            ]}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+      <div class="my-1.5 border-t border-[var(--border)]"></div>
+      <div class="flex flex-wrap gap-1">
+        {secondaryNav.map((item) => {
+          const active = isActivePath(currentPath, item.href);
+          return (
+            <a
+              href={withBase(item.href)}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'rounded px-3 py-1.5 text-xs font-medium',
+                active
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    const sunIcon = document.getElementById('icon-sun');
+    const moonIcon = document.getElementById('icon-moon');
+
+    function syncThemeIcon() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (sunIcon && moonIcon) {
+        sunIcon.classList.toggle('hidden', !isDark);
+        moonIcon.classList.toggle('hidden', isDark);
+      }
+      if (themeBtn) {
+        themeBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+      }
+    }
+
+    syncThemeIcon();
+
+    themeBtn?.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('br-theme', next);
+      } catch {}
+      syncThemeIcon();
+    });
+
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const menuPanel = document.getElementById('mobile-nav-panel');
+    const openIcon = document.getElementById('icon-menu-open');
+    const closeIcon = document.getElementById('icon-menu-close');
+
+    menuBtn?.addEventListener('click', () => {
+      const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+      const next = !expanded;
+      menuBtn.setAttribute('aria-expanded', String(next));
+      menuPanel?.classList.toggle('hidden', !next);
+      openIcon?.classList.toggle('hidden', next);
+      closeIcon?.classList.toggle('hidden', !next);
+    });
+  })();
+</script>

@@ -1,0 +1,54 @@
+---
+import ProjectLayout from '@layouts/ProjectLayout.astro';
+import MetricBarChart from '@components/charts/MetricBarChart';
+import { projects } from '@data/projects';
+import { wasteClassificationBenchmarks } from '@data/benchmarks/index';
+
+const proj = projects.find((p) => p.slug === 'smart-garbage-classification')!;
+---
+
+<ProjectLayout
+  title={proj.title}
+  shortTitle={proj.shortTitle}
+  description={proj.summary}
+  year={proj.year}
+  status="Completed"
+  technologies={proj.technologies}
+  githubUrl={proj.githubUrl}
+>
+  <h2>Experimental Context</h2>
+  <p>
+    Developed as an end-to-end CUDA GPU deep learning pipeline for classifying recyclable waste into
+    five balanced categories (<code>clothes</code>, <code>glass</code>, <code>metal</code>,
+    <code>paper</code>, and <code>plastic</code>). Starting from a multi-class Kaggle waste dataset,
+    glass subtypes were merged and classes were deterministically balanced (<code>seed = 42</code>)
+    to <strong>750 images per class (3,750 total)</strong> using a stratified 80/10/10 split:
+    3,000 training, 375 validation, and <strong>375 held-out test images</strong>.
+  </p>
+
+  <h2>Models, TTA, and Deployment</h2>
+  <ul>
+    <li><strong>Architectures trained:</strong> A custom 4-block CNN baseline plus three transfer learning backbones (<code>MobileNetV2</code>, <code>EfficientNetV2B0</code>, and <code>ConvNeXtTiny</code>) trained on an NVIDIA GTX 1650 GPU.</li>
+    <li><strong>Ensembling &amp; TTA:</strong> Soft-voting across the three pretrained models combined with horizontal-flip test-time augmentation reduced test errors to 8 out of 375 images (<strong>97.87% accuracy</strong>, 0.9977 Macro AUC).</li>
+    <li><strong>Interactive Deployment:</strong> Packaged with a Streamlit web interface for image upload and class probability inspection.</li>
+  </ul>
+
+  <MetricBarChart
+    client:visible
+    title={wasteClassificationBenchmarks.title}
+    dataset={wasteClassificationBenchmarks.dataset}
+    metricName="Test Accuracy"
+    maxValue={100}
+    unit="%"
+    data={wasteClassificationBenchmarks.models.map((m, idx) => ({
+      label: m.name,
+      value: m.accuracyPercent,
+      displayValue: m.accuracyPercent.toFixed(2),
+      secondaryInfo: `Macro AUC: ${m.macroAuc.toFixed(4)}`,
+      highlight: idx === 0,
+    }))}
+    source={wasteClassificationBenchmarks.source}
+    limitations={wasteClassificationBenchmarks.limitations}
+    csvFilename="smart_garbage_classification_results.csv"
+  />
+</ProjectLayout>

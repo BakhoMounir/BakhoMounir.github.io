@@ -1,0 +1,62 @@
+---
+title: "Detecting Data Leakage in RAG Evaluation Benchmarks"
+description: "How title leakage inverted retrieval rankings in a 200-query policy benchmark, and why auditing query construction is essential before comparing BM25, RRF, and dense retrievers."
+category: "Retrieval & RAG"
+tags: ["RAG", "Data Leakage", "nDCG@10", "BM25", "Dense Retrieval", "Evaluation"]
+draft: true
+researchQuestion: "How does title leakage in retrieval query construction distort comparative rankings between lexical (BM25), hybrid (RRF), and dense retrievers?"
+relatedResearchHref: "/research/cloudpilot"
+readingTimeMinutes: 6
+---
+
+## Research Question
+
+How does title leakage in retrieval evaluation queries distort comparative rankings between lexical (BM25), hybrid Reciprocal Rank Fusion (RRF), and dense embedding retrievers?
+
+## Background
+
+When building domain-specific retrieval-augmented generation (RAG) benchmarks—such as cloud deployment policy stores or enterprise compliance corpora—evaluation queries are frequently drafted by looking directly at source documents. If a query inadvertently copies distinctive document titles or header phrases, lexical retrievers like BM25 receive an artificial exact-match advantage that does not reflect realistic user queries.
+
+## Experimental Context
+
+During the evaluation of CloudPilot's policy retrieval module (Study C), we constructed a 200-query retrieval benchmark over cloud deployment policy documents and compared three retrievers:
+
+1. **Dense retrieval** using `all-MiniLM-L6-v2` embeddings.
+2. **Reciprocal Rank Fusion (RRF)** combining dense and lexical ranks.
+3. **BM25** lexical retrieval.
+
+## Mathematical Definitions
+
+We evaluate ranking quality at cutoff $K = 10$ using Normalized Discounted Cumulative Gain ($\text{nDCG@10}$):
+
+$$
+\text{DCG@}K = \sum_{i=1}^{K} \frac{2^{\text{rel}_i} - 1}{\log_2(i + 1)}, \qquad \text{nDCG@}K = \frac{\text{DCG@}K}{\text{IDCG@}K}
+$$
+
+where $\text{rel}_i$ is the graded relevance of the document at rank $i$ and $\text{IDCG@}K$ is the ideal DCG achievable by sorting relevant documents first.
+
+## Empirical Evidence (Post-Leakage Removal)
+
+After auditing the 200 queries and removing title leakage, the comparative ranking reversed:
+
+| Retrieval Method | nDCG@10 (200-Query Post-Leakage Benchmark) |
+| :--- | ---: |
+| Dense (`all-MiniLM-L6-v2`) | **0.414** |
+| Reciprocal Rank Fusion (RRF) | 0.334 |
+| BM25 | 0.244 |
+
+## Interpretation
+
+In the cleaned 200-query benchmark, dense retrieval outperformed both RRF (+0.080 nDCG@10) and BM25 (+0.170 nDCG@10). Before title leakage was removed, exact lexical overlap masked semantic retrieval advantages and produced the opposite conclusion.
+
+This does **not** imply that dense retrieval universally beats BM25 or hybrid RRF. For instance, in our separate 50-query bilingual Enterprise Policy Assistant benchmark, fixed hybrid RRF (74% Hit@5) outperformed both pure semantic retrieval (66% Hit@5) and pure lexical retrieval (28% Hit@5). The takeaway is methodological: retrieval rankings are tightly coupled to how queries are written, tokenized, and audited for leakage.
+
+## Limitations
+
+- Results are specific to CloudPilot's 200-query policy benchmark and `all-MiniLM-L6-v2`.
+- Removing title leakage mitigates one form of benchmark inflation, but query phrasing still represents a curated evaluation set rather than live production traffic.
+
+## References
+
+1. CloudPilot Research Case Study — Study C (Policy Retrieval).
+2. Enterprise Multi-Agent Policy Intelligence & Compliance System — Retrieval Evaluation (R1–R4).

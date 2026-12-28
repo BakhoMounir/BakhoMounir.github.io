@@ -1,0 +1,43 @@
+---
+import ProjectLayout from '@layouts/ProjectLayout.astro';
+import { projects } from '@data/projects';
+
+const proj = projects.find((p) => p.slug === 'ats-cv-builder')!;
+---
+
+<ProjectLayout
+  title={proj.title}
+  shortTitle={proj.shortTitle}
+  description={proj.summary}
+  year={proj.year}
+  status="Completed · Volunteer Educational Tool"
+  technologies={proj.technologies}
+  githubUrl={proj.githubUrl}
+  liveUrl={proj.liveUrl}
+>
+  <h2>Motivation &amp; Educational Purpose</h2>
+  <p>
+    Developed as a volunteer educational software project for students at Elsewedy University of
+    Technology through the IEEE Student Branch. Many university students either format CVs in ways
+    that break Applicant Tracking Systems (ATS) or upload sensitive personal data to commercial web
+    builders behind paywalls. ATS CV Builder runs entirely in the user’s browser with zero backend
+    data transmission.
+  </p>
+
+  <h2>Implemented Capabilities</h2>
+  <ul>
+    <li><strong>Privacy-preserving local processing:</strong> All CV editing, formatting, and export happen client-side inside the browser; no personal data is sent to an external server.</li>
+    <li><strong>Live preview &amp; ATS-clean formatting:</strong> Structured single-column layout designed for reliable parser extraction alongside real-time visual preview.</li>
+    <li><strong>Custom sections &amp; keyboard-accessible reordering:</strong> Add custom sections, reorder items, and choose from student example presets.</li>
+    <li><strong>Multi-format export:</strong> Export directly to PDF, Word (<code>.docx</code>), and plain text (<code>.txt</code>), with guided writing prompts and GPA visibility rules.</li>
+    <li><strong>Theme support:</strong> Built-in dark and light themes deployed statically on GitHub Pages.</li>
+  </ul>
+
+  <h2>Try the Live Application</h2>
+  <p>
+    The live application is hosted publicly on GitHub Pages:{' '}
+    <a href={proj.liveUrl} target="_blank" rel="noopener noreferrer">
+      bakhomounir.github.io/ats-cv-builder/ ↗
+    </a>
+  </p>
+</ProjectLayout>

@@ -1,0 +1,115 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '@components/common/Breadcrumbs.astro';
+import type { Publication } from '@data/publications';
+
+export interface Props {
+  title: string;
+  shortTitle: string;
+  description: string;
+  statusLabel: string;
+  statusType?: 'published' | 'prep' | 'ongoing';
+  venueOrContext: string;
+  role: string;
+  year: string;
+  officialUrl?: string;
+  codeUrl?: string;
+  scholarlyCitation?: Publication;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  shortTitle,
+  description,
+  statusLabel,
+  statusType = 'published',
+  venueOrContext,
+  role,
+  year,
+  officialUrl,
+  codeUrl,
+  scholarlyCitation,
+  jsonLd,
+} = Astro.props;
+
+const statusClass =
+  statusType === 'published'
+    ? 'status-label status-label--published'
+    : statusType === 'prep'
+      ? 'status-label status-label--prep'
+      : 'status-label';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogType="article"
+  scholarlyCitation={scholarlyCitation}
+  jsonLd={jsonLd}
+>
+  <article class="site-container py-10 md:py-14">
+    <div class="reading-container">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Research', href: '/research' },
+          { label: shortTitle, href: Astro.url.pathname },
+        ]}
+      />
+
+      <header class="border-b border-[var(--border)] pb-8">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class={statusClass}>{statusLabel}</span>
+          <span class="font-mono text-xs text-[var(--text-muted)]">{year}</span>
+        </div>
+
+        <h1 class="mt-4 text-balance">{title}</h1>
+
+        <dl class="mt-5 grid gap-3 rounded border border-[var(--border)] bg-[var(--surface)] p-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+              Venue / Context
+            </dt>
+            <dd class="m-0 mt-0.5 font-medium text-[var(--text-primary)]">{venueOrContext}</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+              Role
+            </dt>
+            <dd class="m-0 mt-0.5 font-medium text-[var(--text-primary)]">{role}</dd>
+          </div>
+        </dl>
+
+        {(officialUrl || codeUrl) && (
+          <div class="mt-5 flex flex-wrap gap-2.5">
+            {officialUrl && (
+              <a
+                href={officialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary text-sm"
+              >
+                Read Official Paper ↗
+              </a>
+            )}
+            {codeUrl && (
+              <a
+                href={codeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary text-sm"
+              >
+                View Public Repository ↗
+              </a>
+            )}
+          </div>
+        )}
+      </header>
+
+      <div class="prose-academic mt-8">
+        <slot />
+      </div>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,179 @@
+---
+import ResearchLayout from '@layouts/ResearchLayout.astro';
+import MetricBarChart from '@components/charts/MetricBarChart';
+import { publications } from '@data/publications';
+import { reglatBenchmarks } from '@data/benchmarks/index';
+import { buildScholarlyArticleJsonLd } from '@utils/seo';
+import { profile } from '@data/profile';
+
+const pub = publications.find((p) => p.id === 'francies-2026-reglat')!;
+const siteUrl = Astro.site?.toString() || profile.siteUrl;
+const jsonLd = buildScholarlyArticleJsonLd(pub, new URL(Astro.url.pathname, siteUrl).toString());
+---
+
+<ResearchLayout
+  title="REGLAT at AlexandriaX-2026: Character-Level Error Detection and LQM Classification in Dialectal Arabic Machine Translation"
+  shortTitle="Dialectal Arabic MT Evaluation"
+  description="Published ArabicNLP 2026 shared-task paper on two-stage CAMeLBERT-DA and MARBERTv2 ensembles for dialectal Arabic machine translation error localization and six-class LQM classification."
+  statusLabel="Published · ArabicNLP 2026 (Shared Tasks)"
+  statusType="published"
+  venueOrContext="Proceedings of The Fourth Arabic Natural Language Processing Conference: Shared Tasks (ACL), Budapest, Hungary, pp. 842–847"
+  role="Second Author (Mariam Francies, Bakhom Ramzy, Nsrin Ashraf, Ahmed M. Fetouh, Hamada Nayel)"
+  year="October 2026"
+  officialUrl={pub.officialUrl}
+  scholarlyCitation={pub}
+  jsonLd={jsonLd}
+>
+  <h2>Task Overview</h2>
+  <p>
+    AlexandriaX-2026 Subtask 3 evaluates automated quality estimation for dialectal Arabic machine
+    translation. Given an English source sentence and a dialectal Arabic translation hypothesis, a
+    system must identify exact character-offset spans containing translation errors and assign each
+    span one of six Linguistically Motivated Multidimensional Quality Metrics (LQM) error
+    categories.
+  </p>
+
+  <h2>Two-Stage Multi-Encoder Architecture</h2>
+  <p>
+    Rather than predicting spans and fine-grained error categories in a single coupled pass, REGLAT
+    decouples localization from classification:
+  </p>
+  <ol>
+    <li>
+      <strong>Stage 1 — Character-Level BIO Span Localization:</strong> A four-member ensemble of
+      fine-tuned <code>CAMeLBERT-DA</code> and <code>MARBERTv2</code> BIO token taggers projects
+      subword probabilities onto a shared character grid. Whitespace-segment probabilities are
+      aggregated, thresholded, bridged across small gaps, and optionally dilated to form candidate
+      character spans.
+    </li>
+    <li>
+      <strong>Stage 2 — Source-Conditioned Six-Class LQM Classification:</strong> A second
+      four-member encoder ensemble classifies each detected span using the marked dialectal Arabic
+      hypothesis, the English source text, and translation direction, combined with class weighting
+      and fitted logit biases.
+    </li>
+  </ol>
+
+  <!-- Original Responsive SVG Pipeline Diagram -->
+  <figure class="surface-card my-6 p-4 sm:p-5" aria-label="REGLAT two-stage pipeline architecture diagram">
+    <svg
+      viewBox="0 0 740 165"
+      class="h-auto w-full"
+      role="img"
+      aria-label="Two-stage pipeline diagram: English Source and Dialectal Arabic Hypothesis enter Stage 1 (CAMeLBERT-DA and MARBERTv2 BIO Ensemble projected to character grid), producing candidate error spans that enter Stage 2 (Source-Conditioned Multi-Encoder Classifier with class weighting and logit bias), outputting character offsets and 6-class LQM labels."
+    >
+      <defs>
+        <marker id="reg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="38" width="136" height="84" rx="5" fill="var(--surface-subtle)" stroke="var(--border-strong)" stroke-width="1.3" />
+      <text x="78" y="66" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="600">Translation Pair</text>
+      <text x="78" y="84" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">English Source +</text>
+      <text x="78" y="99" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Dialectal Arabic MT</text>
+
+      <line x1="146" y1="80" x2="174" y2="80" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#reg-arrow)" />
+
+      <rect x="178" y="22" width="188" height="116" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+      <text x="272" y="45" text-anchor="middle" fill="var(--accent)" font-size="10" font-family="var(--font-mono)" font-weight="600">STAGE 1 · LOCALIZATION</text>
+      <text x="272" y="68" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="600">4-Model BIO Ensemble</text>
+      <text x="272" y="86" text-anchor="middle" fill="var(--text-secondary)" font-size="9.5">CAMeLBERT-DA + MARBERTv2</text>
+      <text x="272" y="106" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Char-Grid Projection, Threshold,</text>
+      <text x="272" y="121" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Bridging &amp; Dilation</text>
+
+      <line x1="366" y1="80" x2="394" y2="80" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#reg-arrow)" />
+
+      <rect x="398" y="22" width="188" height="116" rx="5" fill="var(--accent-secondary-soft)" stroke="var(--accent-secondary)" stroke-width="1.5" />
+      <text x="492" y="45" text-anchor="middle" fill="var(--accent-secondary)" font-size="10" font-family="var(--font-mono)" font-weight="600">STAGE 2 · CLASSIFICATION</text>
+      <text x="492" y="68" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="600">4-Model LQM Classifier</text>
+      <text x="492" y="86" text-anchor="middle" fill="var(--text-secondary)" font-size="9.5">Marked Hypothesis + Source</text>
+      <text x="492" y="106" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Class Weighting + Fitted</text>
+      <text x="492" y="121" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Logit Biases (6 Classes)</text>
+
+      <line x1="586" y1="80" x2="614" y2="80" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#reg-arrow)" />
+
+      <rect x="618" y="38" width="112" height="84" rx="5" fill="var(--surface-subtle)" stroke="var(--border-strong)" stroke-width="1.3" />
+      <text x="674" y="68" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="600">Output Spans</text>
+      <text x="674" y="86" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">[start, end]</text>
+      <text x="674" y="101" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">+ LQM Label</text>
+    </svg>
+    <figcaption class="mt-2 text-xs text-[var(--text-muted)]">
+      Decoupled two-stage ensemble pipeline submitted by the REGLAT team to AlexandriaX-2026 Subtask 3.
+    </figcaption>
+  </figure>
+
+  <h2>Illustrative Example (Character-Level Error Localization)</h2>
+  <div class="surface-card my-5 p-5">
+    <p class="eyebrow m-0">Illustrative Example Only — Not an Actual Model Prediction</p>
+    <p class="mt-2 text-xs text-[var(--text-muted)]">
+      The constructed example below illustrates the task format (character-offset span detection and
+      LQM error typing in dialectal Arabic) and does not represent an entry from the shared-task
+      dataset or an output of the REGLAT system.
+    </p>
+    <div class="mt-3 space-y-2.5 text-sm">
+      <div>
+        <span class="font-mono text-xs uppercase text-[var(--text-muted)]">English Source:</span>
+        <p class="m-0 mt-0.5 text-[var(--text-primary)]">
+          "He forgot to bring the notebook to the morning lecture."
+        </p>
+      </div>
+      <div>
+        <span class="font-mono text-xs uppercase text-[var(--text-muted)]">Illustrative Egyptian Arabic Hypothesis (RTL):</span>
+        <p class="arabic-sample m-0 mt-1 rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-lg text-[var(--text-primary)]" lang="ar" dir="rtl">
+          هو نسي يجيب <mark class="rounded bg-amber-200/70 px-1 text-slate-950 dark:bg-amber-400/30 dark:text-amber-100">المكتب</mark> للمحاضرة الصبح.
+        </p>
+      </div>
+      <p class="m-0 text-xs text-[var(--text-secondary)]">
+        <strong>Concept illustrated:</strong> The highlighted span translates "notebook" as
+        <span class="arabic-sample font-semibold" lang="ar" dir="rtl">المكتب</span> ("the desk/office")
+        instead of <span class="arabic-sample font-semibold" lang="ar" dir="rtl">الكشكول / الدفتر</span>,
+        requiring exact character start/end offsets and a lexical/mistranslation category label.
+      </p>
+    </div>
+  </div>
+
+  <h2>Personal Contribution (Second Author)</h2>
+  <ul>
+    <li>Trained and evaluated CAMeLBERT-DA and MARBERTv2 models across localization and classification stages.</li>
+    <li>Contributed to character-level probability aggregation and source-conditioned error classification.</li>
+    <li>Conducted hyperparameter sensitivity analysis (thresholding, bridging, and dilation behavior) and error diagnosis.</li>
+    <li>Co-authored the published ArabicNLP 2026 shared-task paper.</li>
+  </ul>
+
+  <h2>Official Shared-Task Results</h2>
+  <p>
+    REGLAT ranked <strong>4th out of 6 teams</strong> on the official AlexandriaX-2026 Subtask 3
+    leaderboard. Transparent error analysis in the paper also highlights an Exact Match F1 of{' '}
+    <strong>0.0041</strong>, exposing severe character-boundary imprecision, and documents a
+    development-time scorer mismatch so earlier development numbers are treated strictly as
+    proxy-metric results rather than official-metric estimates.
+  </p>
+
+  <MetricBarChart
+    client:visible
+    title={reglatBenchmarks.title}
+    subtitle={`Official Ranking: ${reglatBenchmarks.rank}`}
+    dataset={reglatBenchmarks.dataset}
+    metricName="Score (0–1 scale)"
+    maxValue={1}
+    data={reglatBenchmarks.metrics.map((m, idx) => ({
+      label: m.name,
+      value: m.value,
+      displayValue: m.value.toFixed(4),
+      highlight: idx === 0,
+    }))}
+    source={reglatBenchmarks.source}
+    limitations={reglatBenchmarks.limitations}
+    csvFilename="reglat_alexandriax_2026_official_scores.csv"
+  />
+
+  <h2>Publication and Citation</h2>
+  <p>{pub.plainCitation}</p>
+  <p class="text-xs text-[var(--text-muted)]">
+    Official ACL Anthology URL:{' '}
+    <a href={pub.officialUrl} target="_blank" rel="noopener noreferrer">{pub.officialUrl}</a>
+    {' · '}DOI: <code>{pub.doi}</code>
+  </p>
+  <pre tabindex="0"><code>{pub.bibtex}</code></pre>
+</ResearchLayout>

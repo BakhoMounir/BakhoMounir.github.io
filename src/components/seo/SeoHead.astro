@@ -1,0 +1,97 @@
+---
+import { profile } from '@data/profile';
+import { withBase } from '@utils/url';
+import type { Publication } from '@data/publications';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article' | 'profile';
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  scholarlyCitation?: Publication;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogType = 'website',
+  ogImage = '/og-default.svg',
+  jsonLd,
+  scholarlyCitation,
+  noindex = false,
+} = Astro.props;
+
+const siteBase = Astro.site?.toString() || profile.siteUrl;
+const canonicalUrl = new URL(canonicalPath || Astro.url.pathname, siteBase).toString();
+const fullTitle = title === profile.displayName ? `${profile.displayName} — ${profile.headline}` : `${title} | ${profile.displayName}`;
+const ogImageUrl = new URL(withBase(ogImage), siteBase).toString();
+const jsonLdArray = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href={withBase('/favicon/favicon.svg')} />
+<meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0B1120" media="(prefers-color-scheme: dark)" />
+
+<!-- Open Graph -->
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:site_name" content={profile.displayName} />
+<meta property="og:image" content={ogImageUrl} />
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+<!-- RSS Discovery -->
+<link rel="alternate" type="application/rss+xml" title={`${profile.displayName} — Technical Writing`} href={withBase('/rss.xml')} />
+
+<!-- Scholarly Citation Meta Tags (only populated when verified) -->
+{scholarlyCitation && (
+  <>
+    <meta name="citation_title" content={scholarlyCitation.title} />
+    {scholarlyCitation.authors.map((author) => (
+      <meta name="citation_author" content={author} />
+    ))}
+    <meta name="citation_publication_date" content={String(scholarlyCitation.year)} />
+    <meta name="citation_conference_title" content={scholarlyCitation.venueFull} />
+    <meta name="citation_firstpage" content={scholarlyCitation.firstPage} />
+    <meta name="citation_lastpage" content={scholarlyCitation.lastPage} />
+    {scholarlyCitation.pdfUrl && <meta name="citation_pdf_url" content={scholarlyCitation.pdfUrl} />}
+    {scholarlyCitation.doi && <meta name="citation_doi" content={scholarlyCitation.doi} />}
+  </>
+)}
+
+<!-- Structured Data -->
+{jsonLdArray.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}
+
+<!-- Theme Initialization (prevents FOUC) -->
+<script is:inline>
+  (function () {
+    try {
+      const stored = localStorage.getItem('br-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = stored === 'dark' || stored === 'light' ? stored : prefersDark ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>

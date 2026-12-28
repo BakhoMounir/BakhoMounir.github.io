@@ -1,0 +1,98 @@
+---
+import { profile } from '@data/profile';
+import { socialLinks } from '@data/social-links';
+import { primaryNav, secondaryNav } from '@data/navigation';
+import { getCvDocuments } from '@utils/cv';
+import { withBase } from '@utils/url';
+
+const currentYear = new Date().getFullYear();
+const cvDocs = getCvDocuments().filter((d) => d.available);
+const footerProfiles = socialLinks.filter((s) =>
+  ['github', 'linkedin', 'scholar', 'orcid'].includes(s.id)
+);
+---
+
+<footer class="mt-20 border-t border-[var(--border)] bg-[var(--surface)]">
+  <div class="site-container py-12">
+    <div class="grid gap-10 md:grid-cols-12">
+      <!-- Identity -->
+      <div class="md:col-span-5">
+        <p class="font-serif text-lg font-semibold text-[var(--text-primary)]">
+          {profile.displayName}
+        </p>
+        <p class="mt-2 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
+          {profile.headline} at {profile.institution}. Focusing on {profile.primaryDirection.toLowerCase()},
+          dialectal Arabic NLP, and reproducible AI engineering.
+        </p>
+        <p class="mt-3 text-sm">
+          <a href={`mailto:${profile.email}`} class="font-mono text-xs text-[var(--accent)] hover:underline">
+            {profile.email}
+          </a>
+        </p>
+      </div>
+
+      <!-- Navigation -->
+      <div class="md:col-span-3">
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          Site Map
+        </h2>
+        <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 p-0 list-none text-sm">
+          {[...primaryNav, ...secondaryNav].map((item) => (
+            <li>
+              <a href={withBase(item.href)} class="text-[var(--text-secondary)] hover:text-[var(--accent)]">
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Profiles & CV -->
+      <div class="md:col-span-4">
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          Profiles & Documents
+        </h2>
+        <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-2 p-0 list-none text-sm">
+          {footerProfiles.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[var(--text-secondary)] hover:text-[var(--accent)]"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="mt-4 flex flex-wrap gap-2">
+          {cvDocs.map((doc) => (
+            <a
+              href={withBase(doc.publicPath)}
+              download={doc.filename}
+              class="inline-flex items-center gap-1.5 rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              Download {doc.title}
+            </a>
+          ))}
+          <a
+            href={withBase('/rss.xml')}
+            class="inline-flex items-center gap-1.5 rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            RSS Feed
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col justify-between gap-2 border-t border-[var(--border)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center">
+      <p class="m-0">
+        &copy; {currentYear} {profile.fullName}. All rights reserved.
+      </p>
+      <p class="m-0 font-mono">
+        Last meaningful update: {profile.lastUpdated}
+      </p>
+    </div>
+  </div>
+</footer>

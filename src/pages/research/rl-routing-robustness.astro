@@ -1,0 +1,86 @@
+---
+import ResearchLayout from '@layouts/ResearchLayout.astro';
+import { profile } from '@data/profile';
+
+const repoUrl = 'https://github.com/BakhoMounir/Routing-and-poisoning';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: 'Robustness of Deep Reinforcement Learning Routing to Telemetry Poisoning in Software-Defined Networks',
+  author: { '@type': 'Person', name: profile.fullName },
+  description:
+    'Ongoing supervised undergraduate research evaluating the reliability and reproducibility of PPO-based routing in Software-Defined Networks under inaccurate telemetry.',
+};
+---
+
+<ResearchLayout
+  title="Robustness of Deep Reinforcement Learning Routing to Telemetry Poisoning in Software-Defined Networks"
+  shortTitle="RL Routing Robustness"
+  description="Ongoing supervised research at Elsewedy University of Technology studying PPO routing reliability under inaccurate link-utilization telemetry in controlled SDN simulations."
+  statusLabel="Ongoing Supervised Research"
+  statusType="ongoing"
+  venueOrContext="Elsewedy University of Technology (SUTECH) · Supervised by Mariam Labib"
+  role="Undergraduate Researcher"
+  year="October 2026 – Present"
+  codeUrl={repoUrl}
+  jsonLd={jsonLd}
+>
+  <div class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] p-4 text-sm text-[var(--text-primary)]">
+    <strong>Evaluation Status:</strong> This is an active, ongoing supervised research project
+    initiated in October 2026. Implementation auditing and multi-seed experimental evaluations are
+    still underway; final defensive conclusions have not been established.
+  </div>
+
+  <h2>Research Context</h2>
+  <p>
+    Software-Defined Networking (SDN) centralizes traffic-engineering decisions in a controller that
+    observes link-utilization telemetry across the network. Deep reinforcement learning algorithms
+    such as Proximal Policy Optimization (PPO) have been studied as adaptive routing controllers,
+    but their decision quality depends heavily on the accuracy of the state observations they
+    receive. When telemetry reports are corrupted, delayed, or inconsistent, learned routing policies
+    may silently shift traffic onto congested paths.
+  </p>
+
+  <h2>Core Research Questions</h2>
+  <ol>
+    <li>
+      How sensitive are PPO-based routing decisions to inaccurate link-utilization observations
+      compared to deterministic baselines such as static shortest-hop routing?
+    </li>
+    <li>
+      How much variance across independent random training seeds exists when measuring routing
+      degradation, and what experimental protocol is needed for reproducible robustness evaluation?
+    </li>
+    <li>
+      Which defensive monitoring and training strategies can improve routing stability without
+      degrading clean-telemetry performance?
+    </li>
+  </ol>
+
+  <h2>Methodological Scope &amp; Reproducibility</h2>
+  <ul>
+    <li>
+      <strong>Controlled Simulation:</strong> Evaluates Stable-Baselines3 PPO agents trained on clean
+      observations inside a deterministic synthetic routing simulator, benchmarked against static
+      shortest-hop and greedy reference policies.
+    </li>
+    <li>
+      <strong>Multi-Seed Evaluation:</strong> Replaces single-run experiments with paired scenario
+      evaluations across multiple independently trained models and fixed seeds to separate true
+      policy effects from training variance.
+    </li>
+    <li>
+      <strong>Code Auditing &amp; Automated Testing:</strong> Audits baseline scripts for
+      reproducibility gaps and validates environment dynamics with automated unit tests before
+      expanding to more realistic topologies and defensive mechanisms.
+    </li>
+  </ul>
+
+  <h2>Current Limitations &amp; Next Steps</h2>
+  <p>
+    Current Phase 1 experiments operate on a small synthetic topology in a high-utilization regime
+    without a packet-loss model or defensive countermeasures. Ongoing work focuses on establishing
+    realistic feasible network benchmarks, expanding seed and topology coverage, and systematically
+    evaluating defensive telemetry validation methods.
+  </p>
+</ResearchLayout>

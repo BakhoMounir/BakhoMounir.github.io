@@ -1,0 +1,62 @@
+---
+title: "Why INT8 Quantization Can Make Transformer Inference Slower"
+description: "An empirical analysis of batch-conditional dynamic INT8 quantization behavior for DistilBERT on a 96-core CPU, examining why 5.04x gains at batch size 1 can reverse to 0.86x at batch size 64."
+category: "Efficient ML Systems"
+tags: ["DistilBERT", "INT8 Quantization", "Batch Scaling", "CPU Inference", "Benchmarking"]
+draft: true
+researchQuestion: "Under what batch-size conditions does dynamic INT8 quantization accelerate or slow down DistilBERT inference on a multi-core CPU?"
+relatedResearchHref: "/research/efficient-transformer-inference"
+readingTimeMinutes: 6
+---
+
+## Research Question
+
+Under what batch-size conditions does PyTorch dynamic INT8 quantization accelerate or slow down DistilBERT inference on a multi-core CPU, and how should deployment engineers choose an operating batch size?
+
+## Background
+
+Post-training dynamic INT8 quantization (`torch.quantization.quantize_dynamic`) compresses linear-layer weights offline to 8-bit integers while computing activation quantization scale and zero-point parameters dynamically at runtime. Because no calibration dataset or retraining loop is required, dynamic INT8 is widely used as a first-line optimization for CPU Transformer serving.
+
+However, dynamic quantization introduces runtime overhead for activation quantization and dequantization, and it interacts differently with multi-core cache hierarchies and thread scheduling as batch size grows.
+
+## Experimental Context
+
+In our ICAAD 2026 study (*Batch-Conditional Gains of Dynamic INT8 Quantization for DistilBERT Inference on a Multi-Core CPU*), we benchmarked a fine-tuned `distilbert-base-uncased` classifier (~66M parameters) on a 96-core Intel Xeon Gold 6348H CPU (3 TB RAM) using PyTorch 2.0.1. Timing sweeps used fixed-length inputs (`max_length = 128`), 10 warm-up iterations, and 50 timed iterations across batch sizes $B \in \{1, 2, 4, 8, 16, 32, 64\}$. Classification accuracy was evaluated separately on the full 25,000-review IMDb test set.
+
+## Mathematical Definitions
+
+For a given batch size $B$ and precision $p \in \{\text{FP32}, \text{INT8}\}$, let $T_p(B)$ denote mean per-batch latency in seconds. Observed throughput (samples/s) and relative quantization speedup are defined as:
+
+$$
+\text{Throughput}_p(B) = \frac{B}{T_p(B)}, \qquad S(B) = \frac{\text{Throughput}_{\text{INT8}}(B)}{\text{Throughput}_{\text{FP32}}(B)}
+$$
+
+A value $S(B) > 1.0$ indicates that dynamic INT8 outperforms FP32 at batch size $B$, whereas $S(B) < 1.0$ indicates a throughput regression.
+
+## Empirical Evidence
+
+| Batch Size | CPU FP32 (samples/s) | CPU INT8 (samples/s) | Relative Speedup $S(B)$ | FP32 p95 (ms) | INT8 p95 (ms) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 3.43 | 17.29 | **5.04×** | 765.46 | 139.01 |
+| 4 | 40.49 | 51.76 | 1.28× | 203.55 | 148.10 |
+| 16 | 60.11 | **100.58** | 1.67× | 403.67 | 242.18 |
+| 32 | 58.80 | 83.53 | 1.42× | 688.52 | 533.99 |
+| 64 | **63.32** | 54.31 | **0.86×** | 1,279.28 | 1,460.75 |
+
+Accuracy remained intact on the IMDb test set: **87.16%** for dynamic INT8 versus **87.02%** for FP32 (+0.14 percentage points).
+
+## Interpretation (Separating Observation from Hypothesis)
+
+What is **empirically established** on this machine is that dynamic INT8 delivers large gains at low batch sizes (5.04× at batch 1), peaks at batch 16 (100.58 samples/s), and regresses below FP32 at batch 64 (0.86×, with higher p95 tail latency).
+
+Why this crossover occurs is a **hypothesis**, not a profiler-verified cause: without hardware performance counters (such as Linux `perf`), we cannot isolate the exact contribution of dynamic activation quantization overhead, cache pressure, memory bandwidth saturation, or OpenMP thread contention.
+
+## Limitations
+
+- Measurements reflect a single 96-core Xeon node, PyTorch 2.0.1, DistilBERT (~66M parameters), and fixed 128-token inputs.
+- Alternative runtimes (such as ONNX Runtime) and static quantization were outside the scope of this sweep.
+
+## References
+
+1. Bakhom Ramzy, Hend Ahmed, and Mariam Labib Francies (2026). *Batch-Conditional Gains of Dynamic INT8 Quantization for DistilBERT Inference on a Multi-Core CPU*. ICAAD 2026, pp. 158–162.
+2. Victor Sanh et al. (2019). *DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter*. arXiv:1910.01108.

@@ -1,0 +1,106 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/common/Breadcrumbs.astro';
+import { getCollection } from 'astro:content';
+import { publicResearchEntries } from '@data/research';
+import { withBase } from '@utils/url';
+
+const publishedPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => {
+  const da = a.data.publishedDate?.getTime() || 0;
+  const db = b.data.publishedDate?.getTime() || 0;
+  return db - da;
+});
+---
+
+<BaseLayout
+  title="Writing"
+  description="Technical writing, empirical ML notes, and detailed research case studies by Bakhom Ramzy."
+>
+  <div class="site-container py-10 md:py-14">
+    <div class="reading-container">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Writing', href: '/blog' },
+        ]}
+      />
+
+      <header class="border-b border-[var(--border)] pb-7">
+        <p class="eyebrow m-0">Technical Writing &amp; Research Notes</p>
+        <h1 class="mt-2">Writing</h1>
+        <p class="mt-2 mb-0 text-base text-[var(--text-secondary)]">
+          Long-form technical notes on efficient machine learning systems, retrieval evaluation,
+          dialectal Arabic NLP, and empirical verification.
+        </p>
+      </header>
+
+      {publishedPosts.length > 0 ? (
+        <ol class="mt-8 m-0 space-y-5 p-0 list-none">
+          {publishedPosts.map((post) => {
+            const slug = post.id.replace(/\.(md|mdx)$/, '');
+            return (
+              <li class="surface-card surface-card-interactive p-6">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+                  <span class="status-label">{post.data.category}</span>
+                  {post.data.publishedDate && (
+                    <time datetime={post.data.publishedDate.toISOString()}>
+                      {post.data.publishedDate.toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                      })}
+                    </time>
+                  )}
+                  {post.data.readingTimeMinutes && <span>· {post.data.readingTimeMinutes} min read</span>}
+                </div>
+                <h2 class="mt-2.5 font-serif text-xl font-semibold">
+                  <a href={withBase(`/blog/${slug}`)} class="text-[var(--text-primary)] hover:text-[var(--accent)]">
+                    {post.data.title}
+                  </a>
+                </h2>
+                <p class="mt-2 mb-0 text-sm text-[var(--text-secondary)]">{post.data.description}</p>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <section class="mt-8">
+          <div class="surface-card p-6">
+            <h2 class="m-0 font-serif text-lg font-semibold text-[var(--text-primary)]">
+              Research Case Studies Available Now
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Standalone technical essays are currently under editorial review before publication.
+              In the meantime, detailed experimental write-ups, methodology breakdowns, and
+              interactive benchmark analyses are available in my published and ongoing research
+              case studies below.
+            </p>
+            <p class="m-0 mt-2 text-xs text-[var(--text-muted)]">
+              Subscribe via <a href={withBase('/rss.xml')} class="text-[var(--accent)] hover:underline">RSS</a> to receive future technical articles once published.
+            </p>
+          </div>
+
+          <div class="mt-8 space-y-4">
+            <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              Long-Form Research Write-Ups
+            </h3>
+            {publicResearchEntries.map((entry) => (
+              <article class="surface-card surface-card-interactive p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="status-label">{entry.statusLabel}</span>
+                  <span class="font-mono text-xs text-[var(--text-muted)]">{entry.year}</span>
+                </div>
+                <h4 class="mt-2.5 font-serif text-lg font-semibold">
+                  <a href={withBase(entry.href)} class="text-[var(--text-primary)] hover:text-[var(--accent)]">
+                    {entry.title}
+                  </a>
+                </h4>
+                <p class="mt-1.5 mb-0 text-sm text-[var(--text-secondary)]">{entry.keyFinding}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </div>
+</BaseLayout>

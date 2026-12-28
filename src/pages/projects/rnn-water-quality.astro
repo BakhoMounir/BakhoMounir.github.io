@@ -1,0 +1,33 @@
+---
+import ProjectLayout from '@layouts/ProjectLayout.astro';
+import { projects } from '@data/projects';
+
+const proj = projects.find((p) => p.slug === 'rnn-water-quality')!;
+---
+
+<ProjectLayout
+  title={proj.title}
+  shortTitle={proj.shortTitle}
+  description={proj.summary}
+  year={proj.year}
+  status="Completed"
+  technologies={proj.technologies}
+  githubUrl={proj.githubUrl}
+>
+  <h2>Problem &amp; Data Cleaning</h2>
+  <p>
+    Forecasting dissolved oxygen (<code>DissolvedOxygen (mg/L)</code>) across 30 years of
+    irregularly sampled environmental monitoring records (1989–2019; 2,371 rows). Exploratory data
+    analysis identified missing timestamps, 1,565 same-day multi-station duplicates, and unit
+    conversion sentinels (such as 69 rows of <code>-17.7778°C</code> air temperature from 0°F
+    conversion). Daily multi-station aggregation and sentinel cleaning reduced dissolved oxygen
+    missingness from <strong>35.9%</strong> to <strong>2.75%</strong> across 801 chronological steps.
+  </p>
+
+  <h2>Chronological Pipeline &amp; Results</h2>
+  <ul>
+    <li><strong>Leakage-free temporal split:</strong> Strict 70% / 15% / 15% chronological split (548 train / 120 val / 121 test sequences at <code>seq_len=12</code>), with causal forward-fill and training-only <code>StandardScaler</code>.</li>
+    <li><strong>Domain features:</strong> Encoded cyclical seasonality (<code>doy_sin</code>, <code>doy_cos</code>) and irregular sampling intervals (<code>log_delta_days</code>).</li>
+    <li><strong>Benchmark outcome:</strong> All four PyTorch recurrent models (Vanilla RNN, LSTM, GRU, BiLSTM) beat Persistence (<code>RMSE = 1.7234</code>) and Ridge Regression (<code>RMSE = 1.6261</code>), with Vanilla RNN reaching <strong>1.4132 mg/L RMSE</strong> (18.0% improvement over Persistence, <code>R² = 0.4385</code>).</li>
+  </ul>
+</ProjectLayout>

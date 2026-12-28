@@ -1,0 +1,149 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const coreRoutes = [
+  '/',
+  '/about',
+  '/research',
+  '/research/efficient-transformer-inference',
+  '/research/cloudpilot',
+  '/research/arabic-machine-translation',
+  '/research/rl-routing-robustness',
+  '/publications',
+  '/projects',
+  '/projects/enterprise-policy-assistant',
+  '/projects/eurosat-land-cover-classification',
+  '/projects/smart-garbage-classification',
+  '/projects/ats-cv-builder',
+  '/experience',
+  '/education',
+  '/blog',
+  '/cv',
+  '/contact',
+];
+
+test.describe('Core Routes & Responsive Integrity', () => {
+  for (const route of coreRoutes) {
+    test(`loads ${route} cleanly without console errors or horizontal overflow`, async ({ page }) => {
+      const consoleErrors: string[] = [];
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text());
+      });
+
+      const res = await page.goto(route, { waitUntil: 'networkidle' });
+      expect(res?.status()).toBeLessThan(400);
+      await expect(page.locator('h1').first()).toBeVisible();
+
+      // Check desktop horizontal overflow
+      const hasOverflowDesktop = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      );
+      expect(hasOverflowDesktop).toBe(false);
+      expect(consoleErrors).toEqual([]);
+    });
+  }
+
+  test('has no horizontal overflow on 320px and 375px mobile viewports', async ({ page }) => {
+    for (const width of [320, 375]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const route of ['/', '/research/efficient-transformer-inference', '/research/cloudpilot', '/publications', '/projects']) {
+        await page.goto(route, { waitUntil: 'networkidle' });
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+        );
+        expect(overflow, `Horizontal overflow at ${width}px on ${route}`).toBe(false);
+      }
+    }
+  });
+});
+
+test.describe('Interactive Features', () => {
+  test('theme toggle persists across navigation', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const initial = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    await page.click('#theme-toggle-btn');
+    const toggled = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    expect(toggled).not.toBe(initial);
+
+    await page.goto('/about', { waitUntil: 'networkidle' });
+    const persisted = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    expect(persisted).toBe(toggled);
+  });
+
+  test('global search dialog opens via button and filters results', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.click('#search-trigger-btn');
+    await expect(page.locator('#search-modal')).toBeVisible();
+    await page.fill('#global-search-input', 'DistilBERT');
+    await expect(page.locator('#search-results-container')).toContainText('Efficient Transformer Inference');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#search-modal')).toBeHidden();
+  });
+
+  test('DistilBERT interactive benchmark explorer switches tabs and batch sizes', async ({ page }) => {
+    await page.goto('/research/efficient-transformer-inference', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: '64', exact: true }).click();
+    await expect(page.locator('main')).toContainText('Batch Size 64');
+    await page.getByRole('tab', { name: /IMDb Accuracy/i }).click();
+    await expect(page.locator('main')).toContainText('87.16%');
+  });
+
+  test('CloudPilot interactive explorer switches between study panels', async ({ page }) => {
+    await page.goto('/research/cloudpilot', { waitUntil: 'networkidle' });
+    await page.getByRole('tab', { name: /Policy Retrieval/i }).click();
+    await expect(page.locator('main')).toContainText('0.414');
+    await page.getByRole('tab', { name: /Cross-Layer Ablations/i }).click();
+    await expect(page.locator('main')).toContainText('0.708');
+  });
+
+  test('Publications filter and BibTeX toggle work', async ({ page }) => {
+    await page.goto('/publications', { waitUntil: 'networkidle' });
+    await page.fill('#pub-search', 'REGLAT');
+    await expect(page.locator('main')).toContainText('AlexandriaX-2026');
+    await page.getByRole('button', { name: 'Show BibTeX' }).click();
+    await expect(page.locator('main')).toContainText('10.18653/2026.arabicnlp-sharedtasks.105');
+  });
+
+  test('Projects category filter works', async ({ page }) => {
+    await page.goto('/projects', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Computer Vision' }).click();
+    await expect(page.locator('main')).toContainText('EuroSAT');
+  });
+
+  test('Academic CV PDF is reachable and non-empty', async ({ request }) => {
+    const res = await request.get('/documents/Bakhom_Ramzy_Academic_CV.pdf');
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toContain('pdf');
+    const body = await res.body();
+    expect(body.length).toBeGreaterThan(50000);
+  });
+
+  test('404 page renders cleanly for unknown routes', async ({ page }) => {
+    const res = await page.goto('/this-page-does-not-exist-xyz');
+    expect(res?.status()).toBe(404);
+    await expect(page.locator('h1')).toContainText('Page Not Found');
+  });
+});
+
+test.describe('WCAG 2.2 AA Accessibility (axe-core)', () => {
+  for (const route of ['/', '/research/efficient-transformer-inference', '/research/cloudpilot', '/publications', '/projects', '/cv', '/contact']) {
+    test(`passes axe-core checks on ${route} in light and dark mode`, async ({ page }) => {
+      await page.goto(route, { waitUntil: 'networkidle' });
+
+      // Light mode
+      await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+      const lightResults = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(lightResults.violations, `Light mode axe violations on ${route}`).toEqual([]);
+
+      // Dark mode (allow 220ms CSS theme transition to settle)
+      await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+      await page.waitForTimeout(300);
+      const darkResults = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(darkResults.violations, `Dark mode axe violations on ${route}`).toEqual([]);
+    });
+  }
+});

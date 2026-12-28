@@ -1,0 +1,163 @@
+---
+import { distilbertBenchmarks, cloudpilotBenchmarks } from '@data/benchmarks/index';
+import { withBase } from '@utils/url';
+
+const points = distilbertBenchmarks.fullSweep;
+const maxThroughput = 110;
+const chartW = 360;
+const chartH = 155;
+const padL = 34;
+const padR = 14;
+const padT = 14;
+const padB = 28;
+const innerW = chartW - padL - padR;
+const innerH = chartH - padT - padB;
+
+const xPos = (idx: number) => padL + (idx / (points.length - 1)) * innerW;
+const yPos = (val: number) => padT + innerH - (val / maxThroughput) * innerH;
+
+const int8Path = points
+  .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xPos(i).toFixed(1)} ${yPos(p.int8Throughput).toFixed(1)}`)
+  .join(' ');
+const fp32Path = points
+  .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xPos(i).toFixed(1)} ${yPos(p.fp32Throughput).toFixed(1)}`)
+  .join(' ');
+---
+
+<figure
+  class="surface-card m-0 p-5"
+  aria-label="Verified empirical research summary: DistilBERT INT8 throughput frontier and CloudPilot selective LLM routing"
+>
+  <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+    <div>
+      <p class="eyebrow m-0">Empirical Snapshot</p>
+      <p class="m-0 mt-0.5 font-serif text-sm font-semibold text-[var(--text-primary)]">
+        DistilBERT CPU Throughput Frontier (Batch 1–64)
+      </p>
+    </div>
+    <span class="shrink-0 whitespace-nowrap font-mono text-[11px] text-[var(--text-muted)]">ICAAD 2026</span>
+  </div>
+
+  <!-- Crisp SVG Chart -->
+  <div class="mt-3">
+    <svg
+      viewBox={`0 0 ${chartW} ${chartH}`}
+      class="h-auto w-full"
+      role="img"
+      aria-label="Line chart comparing CPU dynamic INT8 versus FP32 DistilBERT throughput from batch size 1 to 64. INT8 peaks at 100.58 samples/s at batch 16 and drops to 54.31 at batch 64, below FP32 at 63.32."
+    >
+      <!-- Horizontal grid lines -->
+      {[0, 25, 50, 75, 100].map((tick) => {
+        const y = yPos(tick);
+        return (
+          <g>
+            <line
+              x1={padL}
+              x2={chartW - padR}
+              y1={y}
+              y2={y}
+              stroke="var(--chart-grid)"
+              stroke-width="1"
+            />
+            <text
+              x={padL - 6}
+              y={y + 3}
+              text-anchor="end"
+              fill="var(--text-muted)"
+              font-size="9"
+              font-family="var(--font-mono)"
+            >
+              {tick}
+            </text>
+          </g>
+        );
+      })}
+
+      <!-- FP32 line -->
+      <path
+        d={fp32Path}
+        fill="none"
+        stroke="var(--chart-neutral)"
+        stroke-width="2"
+        stroke-dasharray="4 3"
+      />
+
+      <!-- INT8 line -->
+      <path d={int8Path} fill="none" stroke="var(--chart-accent)" stroke-width="2.4" />
+
+      <!-- Data points -->
+      {points.map((p, i) => (
+        <g>
+          <circle cx={xPos(i)} cy={yPos(p.fp32Throughput)} r="2.8" fill="var(--chart-neutral)" />
+          <circle cx={xPos(i)} cy={yPos(p.int8Throughput)} r="3.4" fill="var(--chart-accent)" />
+          <text
+            x={xPos(i)}
+            y={chartH - 8}
+            text-anchor="middle"
+            fill="var(--text-muted)"
+            font-size="9"
+            font-family="var(--font-mono)"
+          >
+            B{p.batchSize}
+          </text>
+        </g>
+      ))}
+
+      <!-- Peak annotation at B16 -->
+      <text
+        x={xPos(4)}
+        y={yPos(100.58) - 6}
+        text-anchor="middle"
+        fill="var(--chart-accent)"
+        font-size="8.5"
+        font-weight="600"
+        font-family="var(--font-mono)"
+      >
+        100.58 s/s
+      </text>
+    </svg>
+
+    <div class="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-0.5 w-3.5 bg-[var(--chart-accent)]"></span>
+          CPU Dynamic INT8
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-0.5 w-3.5 border-t-2 border-dashed border-[var(--chart-neutral)]"></span>
+          CPU FP32
+        </span>
+      </div>
+      <span class="font-mono">samples/s (96-core CPU)</span>
+    </div>
+  </div>
+
+  <!-- Secondary Verified Metric Strip -->
+  <div class="mt-4 grid grid-cols-1 gap-2.5 border-t border-[var(--border)] pt-3.5 sm:grid-cols-2">
+    <div class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] p-2.5">
+      <p class="m-0 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+        Batch-Conditional Gain
+      </p>
+      <p class="tabular-nums m-0 mt-0.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
+        5.04× → 0.86×
+      </p>
+      <p class="m-0 mt-0.5 text-[11px] text-[var(--text-muted)]">Batch 1 vs. Batch 64</p>
+    </div>
+    <div class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] p-2.5">
+      <p class="m-0 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+        CloudPilot Routing
+      </p>
+      <p class="tabular-nums m-0 mt-0.5 font-mono text-sm font-semibold text-[var(--accent-secondary)]">
+        −{cloudpilotBenchmarks.studyA.callReductionPercent}% calls
+      </p>
+      <p class="m-0 mt-0.5 text-[11px] text-[var(--text-muted)]">296 → 36 (micro-F1 0.9796)</p>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+    <span>Source: Verified experimental results</span>
+    <a href={withBase('/research/efficient-transformer-inference')} class="font-medium text-[var(--accent)] hover:underline">
+      Explore full study →
+    </a>
+  </figcaption>
+</figure>

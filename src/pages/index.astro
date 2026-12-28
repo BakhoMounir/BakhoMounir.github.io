@@ -1,0 +1,456 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import HeroResearchVisual from '@components/research/HeroResearchVisual.astro';
+import { getCollection } from 'astro:content';
+import { profile } from '@data/profile';
+import { socialLinks } from '@data/social-links';
+import { publicPublications } from '@data/publications';
+import { publicResearchEntries } from '@data/research';
+import { projects } from '@data/projects';
+import { getCvDocuments } from '@utils/cv';
+import { buildPersonJsonLd, buildWebsiteJsonLd } from '@utils/seo';
+import { withBase } from '@utils/url';
+
+const siteUrl = Astro.site?.toString() || profile.siteUrl;
+const cvDocs = getCvDocuments();
+const academicCv = cvDocs.find((d) => d.id === 'academic' && d.available);
+const technicalCv = cvDocs.find((d) => d.id === 'technical' && d.available);
+
+const featuredResearch = publicResearchEntries.filter((r) => r.featured).slice(0, 3);
+const featuredProjects = projects.filter((p) => p.featured).slice(0, 4);
+
+let publishedPosts: Array<Awaited<ReturnType<typeof getCollection<'blog'>>>[number]> = [];
+try {
+  publishedPosts = (await getCollection('blog', ({ data }) => !data.draft)).slice(0, 3);
+} catch {
+  publishedPosts = [];
+}
+
+const timelineHighlights = [
+  {
+    period: '2026',
+    title: 'ICAAD 2026 Research Publication',
+    detail:
+      'First-author conference paper on batch-conditional dynamic INT8 quantization gains for DistilBERT on a 96-core CPU (pp. 158–162).',
+    href: '/research/efficient-transformer-inference',
+  },
+  {
+    period: 'Oct 2026',
+    title: 'ArabicNLP 2026 Shared-Task Publication (ACL Anthology)',
+    detail:
+      'Second-author paper with the REGLAT team on character-level error localization and LQM classification in dialectal Arabic MT (pp. 842–847).',
+    href: '/research/arabic-machine-translation',
+  },
+  {
+    period: 'Jun–Aug 2026',
+    title: 'HKUST(GZ) Fully Sponsored Summer School',
+    detail:
+      'Selected as one of two SUTECH students from 1,000+ applicants to complete Machine Learning Systems and Theories for Data Science.',
+    href: '/education',
+  },
+  {
+    period: '2023–2027',
+    title: 'University Academic Distinction & Full Merit Scholarship',
+    detail:
+      '4.0/4.3 CGPA, ranked 2nd in the department, top 5 in the faculty (350+ students), and recipient of two university Top Achiever Awards.',
+    href: '/education',
+  },
+  {
+    period: '2024–2025',
+    title: 'DEPI Data Science Top Achiever (MCIT & IBM)',
+    detail:
+      'Recognized as Top Achiever in the national Data Science training track covering Python, SQL, machine learning, and time-series forecasting.',
+    href: '/experience',
+  },
+];
+---
+
+<BaseLayout
+  title={profile.displayName}
+  description={`${profile.fullName} — ${profile.headline}. Research in efficient machine learning systems, dialectal Arabic NLP, and reliable AI agents.`}
+  ogType="profile"
+  jsonLd={[buildPersonJsonLd(siteUrl), buildWebsiteJsonLd(siteUrl)]}
+>
+  <!-- Editorial Split Hero -->
+  <section class="border-b border-[var(--border)] bg-[var(--surface)]">
+    <div class="site-container py-12 md:py-16">
+      <div class="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+        <!-- Left: Identity & Actions -->
+        <div class="lg:col-span-7">
+          <p class="eyebrow m-0">{profile.location} · {profile.institutionShort}</p>
+          <h1 class="mt-2.5 mb-2 font-serif text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+            {profile.displayName}
+          </h1>
+          <p class="m-0 font-sans text-lg font-medium text-[var(--accent)]">
+            {profile.headline}
+          </p>
+
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
+            {profile.shortBio}
+          </p>
+
+          <p class="mt-3 text-sm text-[var(--text-muted)]">
+            <strong class="font-medium text-[var(--text-primary)]">Primary research direction:</strong>{' '}
+            {profile.primaryDirection} — spanning Transformer inference benchmarking, dialectal Arabic translation evaluation, and deterministic verification for agentic AI.
+          </p>
+
+          <!-- Primary CTAs -->
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a href={withBase('/research')} class="btn-primary">
+              Explore Research
+            </a>
+            <a href={withBase('/publications')} class="btn-secondary">
+              View Publications
+            </a>
+            {academicCv && (
+              <a
+                href={withBase(academicCv.publicPath)}
+                download={academicCv.filename}
+                class="btn-secondary"
+              >
+                Download Academic CV
+              </a>
+            )}
+          </div>
+
+          <!-- Secondary Actions -->
+          <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[var(--text-muted)]">
+            <a href={withBase('/projects')} class="text-[var(--text-secondary)] hover:text-[var(--accent)]">
+              Engineering Projects →
+            </a>
+            {technicalCv && (
+              <a
+                href={withBase(technicalCv.publicPath)}
+                download={technicalCv.filename}
+                class="text-[var(--text-secondary)] hover:text-[var(--accent)]"
+              >
+                Download Technical CV →
+              </a>
+            )}
+            <a href={withBase('/contact')} class="text-[var(--text-secondary)] hover:text-[var(--accent)]">
+              Contact Me →
+            </a>
+          </div>
+
+          <!-- Verified Academic & Engineering Profiles -->
+          <div class="mt-7 border-t border-[var(--border)] pt-5">
+            <p class="sr-only">Professional and academic profile links</p>
+            <ul class="m-0 flex flex-wrap gap-x-4 gap-y-2 p-0 list-none text-xs">
+              {socialLinks.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    target={link.href.startsWith('http') ? '_blank' : undefined}
+                    rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    class="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right: Verified Data-Driven Research Visualization -->
+        <div class="lg:col-span-5">
+          <HeroResearchVisual />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Academic Highlights Strip -->
+  <section aria-label="Academic highlights" class="border-b border-[var(--border)] bg-[var(--bg)]">
+    <div class="site-container py-6">
+      <dl class="m-0 grid grid-cols-2 gap-6 md:grid-cols-4">
+        <div class="border-l-2 border-[var(--accent)] pl-3.5">
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+            Academic Standing
+          </dt>
+          <dd class="tabular-nums m-0 mt-1 font-serif text-xl font-semibold text-[var(--text-primary)]">
+            4.0 / 4.3 CGPA
+          </dd>
+        </div>
+        <div class="border-l-2 border-[var(--border-strong)] pl-3.5">
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+            Department Rank
+          </dt>
+          <dd class="m-0 mt-1 font-serif text-xl font-semibold text-[var(--text-primary)]">
+            2nd in Department
+          </dd>
+        </div>
+        <div class="border-l-2 border-[var(--accent-secondary)] pl-3.5">
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+            Published Papers
+          </dt>
+          <dd class="tabular-nums m-0 mt-1 font-serif text-xl font-semibold text-[var(--text-primary)]">
+            {publicPublications.length} Conference Papers
+          </dd>
+        </div>
+        <div class="border-l-2 border-[var(--border-strong)] pl-3.5">
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+            Funding
+          </dt>
+          <dd class="m-0 mt-1 font-serif text-xl font-semibold text-[var(--text-primary)]">
+            Full Merit Scholarship
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Selected Research -->
+  <section class="site-container py-14">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-4">
+      <div>
+        <p class="eyebrow m-0">Research Contributions</p>
+        <h2 class="m-0 mt-1">Selected Research</h2>
+      </div>
+      <a href={withBase('/research')} class="text-sm font-medium text-[var(--accent)] hover:underline">
+        All research areas →
+      </a>
+    </div>
+
+    <div class="mt-7 grid gap-6 lg:grid-cols-3">
+      {featuredResearch.map((item) => (
+        <article class="surface-card surface-card-interactive flex flex-col justify-between p-6">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class:list={[
+                  'status-label',
+                  item.status === 'published' && 'status-label--published',
+                  item.status === 'in-preparation' && 'status-label--prep',
+                ]}
+              >
+                {item.statusLabel}
+              </span>
+              <span class="font-mono text-xs text-[var(--text-muted)]">{item.role}</span>
+            </div>
+
+            <h3 class="mt-3.5 font-serif text-lg font-semibold leading-snug text-[var(--text-primary)]">
+              <a href={withBase(item.href)} class="text-[var(--text-primary)] hover:text-[var(--accent)]">
+                {item.shortTitle}
+              </a>
+            </h3>
+
+            <p class="mt-2.5 text-xs font-medium text-[var(--text-muted)]">
+              Research Question: <span class="font-normal text-[var(--text-secondary)]">{item.researchQuestion}</span>
+            </p>
+
+            <div class="mt-3 rounded border border-[var(--border)] bg-[var(--surface-subtle)] p-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+              <strong class="text-[var(--text-primary)]">Key finding:</strong> {item.keyFinding}
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-3.5 text-xs font-medium">
+            <a href={withBase(item.href)} class="text-[var(--accent)] hover:underline">
+              Read Case Study →
+            </a>
+            {item.publicationUrl && (
+              <a
+                href={item.publicationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                Paper ↗
+              </a>
+            )}
+            {item.codeUrl && (
+              <a
+                href={item.codeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                Code ↗
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Selected Publications -->
+  <section class="border-y border-[var(--border)] bg-[var(--surface)]">
+    <div class="site-container py-14">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-4">
+        <div>
+          <p class="eyebrow m-0">Peer-Reviewed Proceedings</p>
+          <h2 class="m-0 mt-1">Selected Publications</h2>
+        </div>
+        <a href={withBase('/publications')} class="text-sm font-medium text-[var(--accent)] hover:underline">
+          Publications &amp; BibTeX →
+        </a>
+      </div>
+
+      <ol class="mt-7 m-0 space-y-5 p-0 list-none">
+        {publicPublications.map((pub) => (
+          <li class="rounded border border-[var(--border)] bg-[var(--bg)] p-5 sm:p-6">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="status-label status-label--published">{pub.venueShort}</span>
+              <span class="font-mono text-[var(--text-muted)]">
+                {pub.year} · pp. {pub.pages}
+              </span>
+            </div>
+            <h3 class="mt-2.5 font-serif text-lg font-semibold text-[var(--text-primary)]">
+              {pub.title}
+            </h3>
+            <p class="mt-1.5 mb-0 text-sm text-[var(--text-secondary)]">
+              {pub.authors.map((author, idx) => (
+                <>
+                  {idx > 0 && ', '}
+                  {author === pub.personalAuthorName ? (
+                    <strong class="font-semibold text-[var(--text-primary)]">{author}</strong>
+                  ) : (
+                    author
+                  )}
+                </>
+              ))}
+            </p>
+            <p class="mt-2.5 text-sm text-[var(--text-secondary)]">{pub.summary}</p>
+            <div class="mt-4 flex flex-wrap gap-3 text-xs font-medium">
+              <a
+                href={pub.officialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[var(--accent)] hover:underline"
+              >
+                Read Paper ↗
+              </a>
+              <a href={withBase(pub.caseStudyHref)} class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                Case Study
+              </a>
+              <a href={withBase(`/publications#${pub.slug}`)} class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                Cite / BibTeX
+              </a>
+              {pub.codeUrl && (
+                <a
+                  href={pub.codeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                >
+                  Code ↗
+                </a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Selected Engineering Projects -->
+  <section class="site-container py-14">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-4">
+      <div>
+        <p class="eyebrow m-0">Applied AI &amp; Software Systems</p>
+        <h2 class="m-0 mt-1">Selected Engineering Projects</h2>
+      </div>
+      <a href={withBase('/projects')} class="text-sm font-medium text-[var(--accent)] hover:underline">
+        View all projects →
+      </a>
+    </div>
+
+    <div class="mt-7 grid gap-5 md:grid-cols-2">
+      {featuredProjects.map((proj) => (
+        <article class="surface-card surface-card-interactive flex flex-col justify-between p-5">
+          <div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-mono text-[var(--text-muted)]">{proj.categories.slice(0, 2).join(' · ')}</span>
+              <span class="font-mono text-[var(--text-muted)]">{proj.year}</span>
+            </div>
+            <h3 class="mt-2 font-serif text-lg font-semibold text-[var(--text-primary)]">
+              <a href={withBase(proj.canonicalHref)} class="text-[var(--text-primary)] hover:text-[var(--accent)]">
+                {proj.shortTitle}
+              </a>
+            </h3>
+            <p class="mt-2 text-sm text-[var(--text-secondary)]">{proj.summary}</p>
+            <p class="mt-2.5 text-xs text-[var(--text-muted)]">
+              <strong class="text-[var(--text-primary)]">Result:</strong> {proj.keyResult}
+            </p>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-3 border-t border-[var(--border)] pt-3 text-xs font-medium">
+            <a href={withBase(proj.canonicalHref)} class="text-[var(--accent)] hover:underline">
+              Case Study →
+            </a>
+            {proj.githubUrl && (
+              <a href={proj.githubUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                GitHub ↗
+              </a>
+            )}
+            {proj.liveUrl && (
+              <a href={proj.liveUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--accent-secondary)] hover:underline">
+                Live Demo ↗
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Curated Academic & Professional Timeline -->
+  <section class="border-t border-[var(--border)] bg-[var(--surface)]">
+    <div class="site-container py-14">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-4">
+        <div>
+          <p class="eyebrow m-0">Milestones</p>
+          <h2 class="m-0 mt-1">Academic &amp; Professional Highlights</h2>
+        </div>
+        <div class="flex gap-4 text-sm font-medium">
+          <a href={withBase('/experience')} class="text-[var(--accent)] hover:underline">Experience →</a>
+          <a href={withBase('/education')} class="text-[var(--accent)] hover:underline">Education →</a>
+        </div>
+      </div>
+
+      <ol class="mt-7 m-0 space-y-4 p-0 list-none">
+        {timelineHighlights.map((item) => (
+          <li class="grid gap-1 border-l-2 border-[var(--border-strong)] pl-4 sm:grid-cols-12 sm:gap-4">
+            <span class="font-mono text-xs font-medium text-[var(--text-muted)] sm:col-span-2 sm:pt-0.5">
+              {item.period}
+            </span>
+            <div class="sm:col-span-10">
+              <a href={withBase(item.href)} class="font-medium text-sm text-[var(--text-primary)] hover:text-[var(--accent)]">
+                {item.title}
+              </a>
+              <p class="mt-0.5 mb-0 text-xs leading-relaxed text-[var(--text-secondary)]">{item.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Latest Writing (Hidden automatically until genuine published articles exist) -->
+  {publishedPosts.length > 0 && (
+    <section class="site-container py-14">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-4">
+        <div>
+          <p class="eyebrow m-0">Technical Notes</p>
+          <h2 class="m-0 mt-1">Latest Writing</h2>
+        </div>
+        <a href={withBase('/blog')} class="text-sm font-medium text-[var(--accent)] hover:underline">
+          All writing →
+        </a>
+      </div>
+      <div class="mt-7 grid gap-5 md:grid-cols-3">
+        {publishedPosts.map((post) => (
+          <article class="surface-card p-5">
+            <span class="status-label">{post.data.category}</span>
+            <h3 class="mt-2.5 font-serif text-base font-semibold">
+              <a href={withBase(`/blog/${post.id.replace(/\.(md|mdx)$/, '')}`)} class="text-[var(--text-primary)] hover:text-[var(--accent)]">
+                {post.data.title}
+              </a>
+            </h3>
+            <p class="mt-2 mb-0 text-xs text-[var(--text-secondary)]">{post.data.description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>

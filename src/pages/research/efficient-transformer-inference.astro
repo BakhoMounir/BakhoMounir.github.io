@@ -1,0 +1,143 @@
+---
+import ResearchLayout from '@layouts/ResearchLayout.astro';
+import DistilBertExplorer from '@components/charts/DistilBertExplorer';
+import { publications } from '@data/publications';
+import { distilbertBenchmarks } from '@data/benchmarks/index';
+import { buildScholarlyArticleJsonLd } from '@utils/seo';
+import { profile } from '@data/profile';
+
+const pub = publications.find((p) => p.id === 'ramzy-2026-distilbert-int8')!;
+const siteUrl = Astro.site?.toString() || profile.siteUrl;
+const jsonLd = buildScholarlyArticleJsonLd(pub, new URL(Astro.url.pathname, siteUrl).toString());
+---
+
+<ResearchLayout
+  title="Efficient Transformer Inference: Dynamic INT8 Quantization and Batch Scaling"
+  shortTitle="Efficient Transformer Inference"
+  description="Empirical study of how batch size governs the practical throughput and latency gains of dynamic INT8 quantization for DistilBERT inference on a 96-core CPU (ICAAD 2026)."
+  statusLabel="Published · ICAAD 2026"
+  statusType="published"
+  venueOrContext="International Conference on AI Across Disciplines (ICAAD 2026), Konya, Turkey, pp. 158–162"
+  role="First Author (with Hend Ahmed and Mariam Labib Francies)"
+  year="2026"
+  officialUrl={pub.officialUrl}
+  codeUrl={pub.codeUrl}
+  scholarlyCitation={pub}
+  jsonLd={jsonLd}
+>
+  <h2>1. Research Question</h2>
+  <p>
+    How does batch size affect the practical performance benefits of dynamic INT8 quantization for
+    Transformer inference on a multi-core CPU, and at what operating point do additional samples
+    stop improving throughput while increasing tail latency?
+  </p>
+
+  <h2>2. Motivation</h2>
+  <p>
+    Dynamic post-training quantization is frequently recommended as a straightforward way to speed
+    up Transformer inference on CPUs without retraining. In practice, serving workloads operate
+    across very different batch sizes—from single-request interactive endpoints (batch size 1) to
+    offline batch scoring pipelines (batch sizes 32–64). Treating quantization speedup as a single
+    hardware-independent constant obscures regimes where quantization delivers substantial gains
+    versus regimes where overhead causes it to lag behind FP32.
+  </p>
+
+  <h2>3. Personal Contribution</h2>
+  <p>
+    As first author, I led the experimental design, implemented the benchmarking and accuracy
+    evaluation pipeline, executed the multi-core CPU sweeps across batch sizes 1 to 64, formulated
+    the marginal-throughput batching knee rule for latency-constrained serving, and wrote the
+    conference manuscript.
+  </p>
+
+  <h2>4. Experimental Setup</h2>
+  <ul>
+    <li><strong>CPU Hardware:</strong> 96-core Intel Xeon Gold 6348H @ 2.30 GHz (3 TB RAM), executed via batch job (<code>benchmark_cpu.slurm</code>) to avoid interactive contention.</li>
+    <li><strong>Software Stack:</strong> Python, PyTorch 2.0.1, Hugging Face Transformers, and <code>torch.quantization.quantize_dynamic</code> applied to <code>nn.Linear</code> layers (embeddings and LayerNorm remain FP32).</li>
+    <li><strong>Configurations:</strong> CPU FP32, CPU dynamic INT8, and local workstation GPU FP32 (NVIDIA GTX 1650, 4 GB VRAM) used for fine-tuning and within-platform GPU reference sweeps.</li>
+    <li><strong>Batch Sizes:</strong> Swept across <code>1, 2, 4, 8, 16, 32, 64</code>.</li>
+  </ul>
+
+  <h2>5. Model and Dataset</h2>
+  <ul>
+    <li><strong>Model:</strong> <code>distilbert-base-uncased</code> (~66 million parameters), fine-tuned for 1 epoch on binary sentiment classification.</li>
+    <li><strong>Dataset:</strong> IMDb Movie Reviews (<code>stanfordnlp/imdb</code>, 25,000 training / 25,000 test reviews).</li>
+    <li><strong>Input Protocol:</strong> Classification accuracy was measured on the full 25,000-sample IMDb test set. Latency and throughput sweeps used fixed-shape synthetic inputs (<code>max_length=128</code>) to isolate batching and precision behavior from sequence-length variance.</li>
+  </ul>
+
+  <h2>6. Benchmark Methodology</h2>
+  <p>
+    Each CPU batch-size measurement excluded 10 warm-up iterations and timed 50 repeated inference
+    calls, reporting both throughput (samples/s) and tail latency (p95 in milliseconds). FP32 and
+    dynamic INT8 CPU measurements were executed on the same 96-core node so precision remained the
+    primary experimental factor. GPU and CPU runs used distinct machines and are treated strictly as
+    within-platform comparisons.
+  </p>
+
+  <h2>7. Key Findings</h2>
+  <div class="grid gap-4 sm:grid-cols-2 my-5">
+    <div class="surface-card p-4">
+      <p class="eyebrow m-0">Published ICAAD 2026 Headlines</p>
+      <ul class="mt-2 mb-0 space-y-1.5 pl-4 text-sm">
+        <li><strong>Batch 1:</strong> INT8 throughput reached <strong>5.04×</strong> CPU FP32 (17.29 vs. 3.43 samples/s).</li>
+        <li><strong>Batch 16 (INT8 Peak):</strong> Peak CPU INT8 throughput reached <strong>100.58 samples/s</strong> (1.67× FP32).</li>
+        <li><strong>Batch 64 (Regression):</strong> INT8 throughput fell to <strong>0.86×</strong> CPU FP32 (54.31 vs. 63.32 samples/s).</li>
+        <li><strong>Accuracy Retention:</strong> INT8 achieved <strong>87.16%</strong> vs. <strong>87.02%</strong> for FP32 (+0.14 pp on IMDb test set).</li>
+      </ul>
+    </div>
+    <div class="surface-card p-4">
+      <p class="eyebrow m-0">Additional Repository Sweep Observations</p>
+      <ul class="mt-2 mb-0 space-y-1.5 pl-4 text-sm">
+        <li><strong>FP32 Plateau:</strong> CPU FP32 throughput remained nearly flat from batch 8 (61.45 samples/s) to batch 64 (63.32 samples/s), while p95 latency grew from 232.13 ms to 1,279.28 ms.</li>
+        <li><strong>INT8 Tail Latency:</strong> At batch 16, INT8 p95 latency was 242.18 ms vs. 403.67 ms for FP32; at batch 64, INT8 p95 rose to 1,460.75 ms, exceeding FP32.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>8. Interactive Visualization</h2>
+  <DistilBertExplorer client:load />
+
+  <h2>9. Discussion</h2>
+  <p>
+    The central empirical finding is that dynamic INT8 quantization does not yield a uniform
+    speedup across operating points. At small batch sizes (particularly batch size 1), reducing
+    linear-layer weight representation size and arithmetic cost produces a large relative gain
+    (5.04×) and cuts p95 latency from 765.46 ms to 139.01 ms. As batch size increases, FP32
+    throughput saturates around batch 8, while INT8 peaks at batch 16 (100.58 samples/s) and
+    subsequently degrades at batch 32 (83.53 samples/s) and batch 64 (54.31 samples/s).
+  </p>
+  <p>
+    Because hardware performance counters (such as Linux <code>perf</code>) were not collected
+    during these sweeps, we treat explanations involving memory bandwidth, dynamic activation
+    quantization overhead, or thread-scheduling contention as hypotheses consistent with the
+    observed curves rather than profiler-confirmed root causes.
+  </p>
+
+  <h2>10. Deployment Implications</h2>
+  <ul>
+    <li><strong>Low-batch interactive serving (batch 1–16):</strong> Dynamic INT8 is strongly advantageous on this multi-core CPU, simultaneously raising throughput and lowering tail latency without accuracy loss.</li>
+    <li><strong>Batching knee selection:</strong> Selecting batch sizes via marginal throughput gain per unit latency increase avoids operating past batch 16 (INT8) or batch 8 (FP32), where tail latency escalates without throughput improvement.</li>
+    <li><strong>Large-batch offline jobs (batch 64):</strong> Deploying dynamic INT8 blindly at batch 64 degrades both throughput (0.86×) and p95 latency compared to FP32.</li>
+  </ul>
+
+  <h2>11. Limitations</h2>
+  <ul>
+    <li>{distilbertBenchmarks.limitations}</li>
+    <li>CPU peak resident set size (RSS) memory was not logged in this sweep.</li>
+    <li>Alternative inference runtimes such as ONNX Runtime were scoped out of the reported experiments.</li>
+    <li>The +0.14 percentage-point accuracy difference on IMDb is small and should be interpreted as accuracy retention rather than a statistically established accuracy gain.</li>
+  </ul>
+
+  <h2>12. Reproducibility Information</h2>
+  <p>
+    The full codebase, training and evaluation scripts, SLURM CPU job script
+    (<code>scripts/benchmark_cpu.slurm</code>), and analysis utilities are publicly available at{' '}
+    <a href={pub.codeUrl} target="_blank" rel="noopener noreferrer">
+      github.com/BakhoMounir/distilbert-inference-optimization
+    </a>.
+  </p>
+
+  <h2>13. Publication and Citation</h2>
+  <p>{pub.plainCitation}</p>
+  <pre tabindex="0"><code>{pub.bibtex}</code></pre>
+</ResearchLayout>

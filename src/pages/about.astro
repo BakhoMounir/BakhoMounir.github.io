@@ -1,0 +1,205 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/common/Breadcrumbs.astro';
+import { profile } from '@data/profile';
+import { skillCategories } from '@data/skills';
+import { withBase } from '@utils/url';
+---
+
+<BaseLayout
+  title="About"
+  description={`Academic biography, research philosophy, and technical profile of ${profile.fullName}.`}
+  ogType="profile"
+>
+  <div class="site-container py-10 md:py-14">
+    <div class="reading-container">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'About', href: '/about' },
+        ]}
+      />
+
+      <header class="border-b border-[var(--border)] pb-7">
+        <p class="eyebrow m-0">Biography &amp; Research Philosophy</p>
+        <h1 class="mt-2">About Me</h1>
+        <p class="mt-2 mb-0 text-base text-[var(--text-secondary)]">
+          {profile.fullName} — {profile.headline} based in {profile.location}.
+        </p>
+      </header>
+
+      <!-- First-Person Academic Narrative -->
+      <section class="prose-academic mt-8">
+        <p>
+          I am a final-year undergraduate studying Artificial Intelligence and Data Science at
+          Elsewedy University of Technology (SUTECH) in Egypt, where I hold a full-tuition merit
+          scholarship and maintain a 4.0/4.3 CGPA (ranked 2nd in my department and among the top
+          five students in the faculty of more than 350 students). My academic and engineering work
+          centers on a recurring practical question: how do machine learning models and language
+          model systems behave once they leave idealized benchmarks and face real hardware, data,
+          and verification constraints?
+        </p>
+
+        <p>
+          That question has shaped my research across three connected areas. In efficient machine
+          learning systems, I led a multi-core CPU benchmarking study on DistilBERT showing that
+          dynamic INT8 quantization is not universally faster than FP32—it delivers a 5.04× speedup
+          at batch size 1 and peaks at 100.58 samples/s at batch size 16, yet drops to 0.86× at
+          batch size 64. In natural language processing, I collaborated on the REGLAT submission to
+          AlexandriaX-2026 (published in the ArabicNLP 2026 Shared Tasks proceedings), diagnosing
+          character-boundary errors and scorer mismatches in dialectal Arabic machine translation
+          evaluation. Most recently, in my graduation research project CloudPilot, I study how
+          deterministic cross-layer repository analysis and selective LLM routing can cut
+          unnecessary model invocations while checking outputs against structured verifiers.
+        </p>
+
+        <p>
+          In summer 2026, I was selected as one of two students from over 1,000 SUTECH undergraduates
+          to attend a fully sponsored seven-week summer school at the Hong Kong University of Science
+          and Technology (Guangzhou), completing coursework in Machine Learning Systems and Theories
+          for Data Science. That experience reinforced my goal of pursuing graduate and doctoral
+          research in efficient, empirically grounded AI systems.
+        </p>
+
+        <p>
+          Alongside research, I enjoy teaching and building clear tools for students. I serve as an
+          AI Instructor with the IEEE Student Branch at SUTECH, previously assisted with the
+          university’s Python bootcamp, and built the browser-local ATS CV Builder as a volunteer
+          educational tool. I also work independently as a freelance data science and automation
+          engineer, delivering Python models and data workflows for 15 clients across more than 30
+          completed orders.
+        </p>
+
+        <h2>Research Philosophy</h2>
+        <p>
+          Good empirical ML research should make it easy for another researcher to verify,
+          challenge, or falsify a claim. In my experiments and software, I prioritize six principles:
+        </p>
+        <ul>
+          <li>
+            <strong>Reproducibility by construction:</strong> Fixed seeds, pinned splits, automated
+            test suites, and checksums linking reported numbers to generated artifacts.
+          </li>
+          <li>
+            <strong>Fair experimental comparisons:</strong> Evaluating proposed methods against
+            strong, properly tuned baselines—including simple linear, lexical, or relational models.
+          </li>
+          <li>
+            <strong>Statistical validation:</strong> Using paired tests, cluster bootstrapping, and
+            multiple-testing corrections where appropriate, without over-interpreting non-significant
+            results.
+          </li>
+          <li>
+            <strong>Transparent limitations:</strong> Documenting where a method regresses, where a
+            scorer mismatch occurred, or where a benchmark split is too narrow to generalize.
+          </li>
+          <li>
+            <strong>Practical deployment constraints:</strong> Measuring tail latency, batch scaling,
+            API call volume, and failure modes alongside headline accuracy.
+          </li>
+          <li>
+            <strong>Computational efficiency:</strong> Using deterministic analysis or smaller models
+            whenever they solve a subproblem reliably, reserving heavier models for genuine ambiguity.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Compact Structured Focus Grid -->
+      <section class="mt-10 grid gap-5 sm:grid-cols-2">
+        <div class="surface-card p-5">
+          <h2 class="font-serif text-base font-semibold text-[var(--text-primary)]">Current Research Focus</h2>
+          <p class="mt-2 mb-0 text-sm text-[var(--text-secondary)]">
+            Efficient Transformer inference, deterministic cross-layer analysis with selective LLM
+            routing (CloudPilot), and robustness of PPO routing under corrupted network telemetry.
+          </p>
+          <a href={withBase('/research')} class="mt-3 inline-block text-xs font-medium text-[var(--accent)] hover:underline">
+            Explore research overview →
+          </a>
+        </div>
+
+        <div class="surface-card p-5">
+          <h2 class="font-serif text-base font-semibold text-[var(--text-primary)]">Collaboration Interests</h2>
+          <p class="mt-2 mb-0 text-sm text-[var(--text-secondary)]">
+            Graduate research labs, research internships, and joint empirical studies in ML systems,
+            Arabic/multilingual NLP evaluation, and verifiable agentic software engineering.
+          </p>
+          <a href={withBase('/contact')} class="mt-3 inline-block text-xs font-medium text-[var(--accent)] hover:underline">
+            Get in touch →
+          </a>
+        </div>
+
+        <div class="surface-card p-5">
+          <h2 class="font-serif text-base font-semibold text-[var(--text-primary)]">Teaching &amp; Community</h2>
+          <p class="mt-2 mb-0 text-sm text-[var(--text-secondary)]">
+            AI Instructor at IEEE SUTECH Student Branch, former Python Bootcamp TA, and creator of
+            the open-source browser-local ATS CV Builder for university students.
+          </p>
+          <a href={withBase('/experience')} class="mt-3 inline-block text-xs font-medium text-[var(--accent)] hover:underline">
+            View experience &amp; teaching →
+          </a>
+        </div>
+
+        <div class="surface-card p-5">
+          <h2 class="font-serif text-base font-semibold text-[var(--text-primary)]">Academic Background</h2>
+          <p class="mt-2 mb-0 text-sm text-[var(--text-secondary)]">
+            B.Eng.Tech. in AI &amp; Data Science at SUTECH (4.0/4.3 CGPA) and funded seven-week
+            summer school participant at HKUST(GZ).
+          </p>
+          <a href={withBase('/education')} class="mt-3 inline-block text-xs font-medium text-[var(--accent)] hover:underline">
+            View education &amp; honors →
+          </a>
+        </div>
+      </section>
+
+      <!-- Technical Skills (Categorized, zero percentage bars) -->
+      <section id="skills" class="mt-14 border-t border-[var(--border)] pt-10">
+        <p class="eyebrow m-0">Technical Stack &amp; Research Methods</p>
+        <h2 class="mt-1.5">Technical Skills</h2>
+        <p class="text-sm text-[var(--text-secondary)]">
+          Technologies and research methodologies grounded in completed projects and experiments.
+          Linked items open a representative project or case study.
+        </p>
+
+        <div class="mt-6 grid gap-5 sm:grid-cols-2">
+          {skillCategories.map((cat) => (
+            <div class="surface-card p-4">
+              <h3 class="m-0 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                {cat.title}
+              </h3>
+              <ul class="mt-3 mb-0 flex flex-wrap gap-1.5 p-0 list-none">
+                {cat.items.map((item) => (
+                  <li>
+                    {item.projectHref ? (
+                      <a
+                        href={withBase(item.projectHref)}
+                        class="inline-block rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                      >
+                        {item.name}
+                      </a>
+                    ) : (
+                      <span class="inline-block rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--text-secondary)]">
+                        {item.name}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div class="mt-6 rounded border border-[var(--border)] bg-[var(--surface)] p-4 text-sm">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            Languages:{' '}
+          </span>
+          {profile.languages.map((lang, idx) => (
+            <span class="text-[var(--text-primary)]">
+              {idx > 0 && ' · '}
+              <strong>{lang.name}</strong> ({lang.level})
+            </span>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

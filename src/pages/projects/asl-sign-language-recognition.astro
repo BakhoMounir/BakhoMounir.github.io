@@ -1,0 +1,33 @@
+---
+import ProjectLayout from '@layouts/ProjectLayout.astro';
+import { projects } from '@data/projects';
+
+const proj = projects.find((p) => p.slug === 'asl-sign-language-recognition')!;
+---
+
+<ProjectLayout
+  title={proj.title}
+  shortTitle={proj.shortTitle}
+  description={proj.summary}
+  year={proj.year}
+  status="Completed"
+  technologies={proj.technologies}
+  githubUrl={proj.githubUrl}
+>
+  <h2>Problem &amp; Engineering Upgrade</h2>
+  <p>
+    American Sign Language (ASL) alphabet classification across 29 classes (<code>A–Z</code>,
+    <code>space</code>, <code>del</code>, <code>nothing</code>). Starting from a CPU-trained
+    3-block CNN baseline achieving 95.55% test accuracy (40 errors), this project upgraded the full
+    lifecycle with CUDA GPU multi-backbone training, ASL-safe data augmentation (explicitly
+    omitting horizontal flips that invert handedness), Grad-CAM visual explainability, and
+    containerized deployment.
+  </p>
+
+  <h2>Verified Benchmark Outcomes &amp; Deployment</h2>
+  <ul>
+    <li><strong>5-Backbone Soft-Voting Ensemble:</strong> Achieved 0 / 1,740 errors (100.0% accuracy, 1.0000 Macro F1) on the held-out dataset split and 28 / 28 on the official Kaggle ASL alphabet test images.</li>
+    <li><strong>Scope caveat:</strong> High benchmark accuracy reflects the controlled studio lighting and clean backgrounds of the Kaggle ASL alphabet dataset rather than unconstrained real-world continuous signing.</li>
+    <li><strong>Multi-interface deployment:</strong> Packaged with Streamlit web UI, FastAPI REST service, real-time webcam script, and Docker Compose configuration.</li>
+  </ul>
+</ProjectLayout>
