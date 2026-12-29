@@ -1,0 +1,59 @@
+---
+import { getOrganization } from '@data/organizations';
+import { withBase } from '@utils/url';
+
+export interface Props {
+  orgId: string;
+  size?: 'sm' | 'md';
+  showName?: boolean;
+  labelPrefix?: string;
+}
+
+const { orgId, size = 'md', showName = true, labelPrefix } = Astro.props;
+const org = getOrganization(orgId);
+const boxClass = size === 'sm' ? 'h-9 min-w-10 px-2' : 'h-11 min-w-12 px-2.5';
+const imgClass = size === 'sm' ? 'max-h-6 max-w-24' : 'max-h-8 max-w-28';
+---
+
+{org && (
+  <span class="inline-flex items-center gap-2.5">
+    {org.logoPath ? (
+      <span
+        class:list={[
+          'inline-flex shrink-0 items-center justify-center rounded border border-[var(--border)]',
+          org.darkBackplate ? 'bg-[#102A43]' : 'bg-white',
+          boxClass,
+        ]}
+        title={org.name}
+      >
+        <img
+          src={withBase(org.logoPath)}
+          alt={showName ? '' : org.name}
+          loading="lazy"
+          decoding="async"
+          class:list={['w-auto object-contain', imgClass]}
+        />
+      </span>
+    ) : (
+      <span
+        class="inline-flex shrink-0 items-center justify-center rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-1 font-mono text-[11px] font-semibold text-[var(--text-primary)]"
+        aria-hidden={showName ? 'true' : undefined}
+      >
+        {org.shortName}
+      </span>
+    )}
+    {showName && (
+      <span class="text-sm font-medium text-[var(--text-primary)]">
+        {labelPrefix && <span class="font-mono text-xs font-normal text-[var(--text-muted)]">{labelPrefix}: </span>}
+        <a
+          href={org.officialUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[var(--text-primary)] hover:text-[var(--accent)]"
+        >
+          {org.name}
+        </a>
+      </span>
+    )}
+  </span>
+)}

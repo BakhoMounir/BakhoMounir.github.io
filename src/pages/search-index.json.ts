@@ -44,7 +44,7 @@ export const GET: APIRoute = async () => {
       id: `proj-${proj.slug}`,
       title: proj.title,
       category: 'Project',
-      href: proj.canonicalHref,
+      href: proj.canonicalHref || `/projects?q=${encodeURIComponent(proj.shortTitle)}`,
       summary: proj.summary,
       keywords: [...proj.technologies, ...proj.categories, proj.year],
     });

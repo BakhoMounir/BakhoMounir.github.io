@@ -1,12 +1,17 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Breadcrumbs from '@components/common/Breadcrumbs.astro';
+import OrganizationLogo from '@components/common/OrganizationLogo.astro';
 import { educationRecords, academicHonors, certifications } from '@data/education';
+import { withBase } from '@utils/url';
+
+const degreeRecord = educationRecords.find((r) => r.type === 'degree')!;
+const summerSchool = educationRecords.find((r) => r.type === 'summer-school')!;
 ---
 
 <BaseLayout
   title="Education & Honors"
-  description="Academic education, HKUST(GZ) funded summer school, honors, scholarships, and completed specializations of Bakhom Ramzy."
+  description="Undergraduate education at SUTECH, funded international summer school at HKUST(GZ), honors gallery, scholarships, and completed specializations."
 >
   <div class="site-container py-10 md:py-14">
     <div class="reading-container">
@@ -18,55 +23,164 @@ import { educationRecords, academicHonors, certifications } from '@data/educatio
       />
 
       <header class="border-b border-[var(--border)] pb-7">
-        <p class="eyebrow m-0">Academic Record</p>
+        <p class="eyebrow m-0">Academic Record &amp; Honors</p>
         <h1 class="mt-2">Education &amp; Academic Achievements</h1>
         <p class="mt-2 mb-0 text-base text-[var(--text-secondary)]">
-          Undergraduate degree standing, international summer school coursework, merit honors, and
-          completed technical specializations.
+          Undergraduate degree standing, fully sponsored international summer school coursework,
+          academic honors gallery, and completed technical specializations.
         </p>
       </header>
 
-      <!-- Formal Education & International Experience -->
+      <!-- Undergraduate Degree -->
       <section class="mt-10">
-        <h2 class="border-b border-[var(--border)] pb-2.5 text-xl">Education &amp; Visiting Coursework</h2>
-        <div class="mt-6 space-y-5">
-          {educationRecords.map((rec) => (
-            <article class="surface-card p-6">
-              <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+        <h2 class="border-b border-[var(--border)] pb-2.5 text-xl">Undergraduate Degree</h2>
+        <article class="surface-card mt-5 p-6">
+          <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+            <div class="flex items-start gap-3">
+              <OrganizationLogo orgId={degreeRecord.organizationId} size="md" showName={false} />
+              <div>
                 <h3 class="m-0 font-serif text-lg font-semibold text-[var(--text-primary)]">
-                  {rec.institution}
+                  {degreeRecord.institution}
                 </h3>
-                <span class="font-mono text-xs text-[var(--text-muted)]">{rec.period}</span>
+                <p class="m-0 mt-0.5 text-sm font-medium text-[var(--accent)]">
+                  {degreeRecord.program} · <span class="font-normal text-[var(--text-muted)]">{degreeRecord.location}</span>
+                </p>
               </div>
-              <p class="m-0 mt-1 text-sm font-medium text-[var(--accent)]">
-                {rec.program} · <span class="font-normal text-[var(--text-muted)]">{rec.location}</span>
-              </p>
-              <ul class="mt-3 mb-0 space-y-1.5 pl-4 text-sm text-[var(--text-secondary)]">
-                {rec.highlights.map((h) => <li>{h}</li>)}
-              </ul>
-              {rec.note && (
-                <p class="m-0 mt-3 text-xs text-[var(--text-muted)]">{rec.note}</p>
-              )}
-            </article>
-          ))}
-        </div>
+            </div>
+            <span class="shrink-0 font-mono text-xs text-[var(--text-muted)]">{degreeRecord.period}</span>
+          </div>
+          <ul class="mt-4 mb-0 space-y-1.5 pl-4 text-sm text-[var(--text-secondary)]">
+            {degreeRecord.highlights.map((h) => <li>{h}</li>)}
+          </ul>
+        </article>
       </section>
 
-      <!-- Academic Honors -->
-      <section class="mt-12">
-        <h2 class="border-b border-[var(--border)] pb-2.5 text-xl">Academic Honors &amp; Scholarships</h2>
+      <!-- Prominent International Experience Section (Host & Sponsor separately labeled) -->
+      <section id="international-experience" class="mt-12 scroll-mt-24">
+        <p class="eyebrow m-0">International Experience · Guangzhou, China</p>
+        <h2 class="mt-1 border-b border-[var(--border)] pb-2.5 text-xl">
+          HKUST(GZ) Funded Seven-Week Summer School
+        </h2>
+        <article class="surface-card mt-5 p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="status-label status-label--prep">Visiting Summer School</span>
+            <span class="font-mono text-xs text-[var(--text-muted)]">{summerSchool.period}</span>
+          </div>
+
+          <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+            Elsewedy University of Technology selected me as one of two students from a pool of over
+            1,000 and fully sponsored my seven weeks at Hong Kong University of Science and
+            Technology (Guangzhou).
+          </p>
+
+          <!-- Separate Host and Sponsor Branding -->
+          <div class="mt-4 grid gap-3 rounded border border-[var(--border)] bg-[var(--surface-subtle)] p-4 sm:grid-cols-2">
+            <div>
+              <p class="m-0 mb-2 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                Host University
+              </p>
+              <OrganizationLogo orgId="hkustgz" size="sm" />
+            </div>
+            <div>
+              <p class="m-0 mb-2 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                Sponsoring University
+              </p>
+              <OrganizationLogo orgId="sutech" size="sm" />
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            <div class="rounded border border-[var(--border)] bg-[var(--bg)] p-4">
+              <h3 class="m-0 font-serif text-base font-semibold text-[var(--text-primary)]">
+                Machine Learning Systems
+              </h3>
+              <p class="m-0 mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                Covered distributed training, parallel computing, and model serving systems.
+              </p>
+            </div>
+            <div class="rounded border border-[var(--border)] bg-[var(--bg)] p-4">
+              <h3 class="m-0 font-serif text-base font-semibold text-[var(--text-primary)]">
+                Theories in Data Science
+              </h3>
+              <p class="m-0 mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                Covered algorithmic stability, generalization bounds, and theoretical foundations of
+                learning.
+              </p>
+            </div>
+          </div>
+
+          {summerSchool.note && (
+            <p class="m-0 mt-4 text-xs text-[var(--text-muted)]">{summerSchool.note}</p>
+          )}
+        </article>
+      </section>
+
+      <!-- Honors Gallery (Approved real trophy photos only; no private scans/signatures/QR codes) -->
+      <section id="honors-gallery" class="mt-12 scroll-mt-24">
+        <p class="eyebrow m-0">Academic Recognition</p>
+        <h2 class="mt-1 border-b border-[var(--border)] pb-2.5 text-xl">Honors Gallery &amp; Awards</h2>
+
+        <div class="mt-5 grid gap-5 sm:grid-cols-2">
+          <figure class="surface-card m-0 overflow-hidden p-4">
+            <img
+              src={withBase('/images/awards/award-deans-list-trophy.jpg')}
+              alt="SUTECH Top Academic Achiever Dean's List crystal trophy on emerald glass base"
+              loading="lazy"
+              decoding="async"
+              class="h-64 w-full rounded border border-[var(--border)] bg-[var(--surface-subtle)] object-contain p-2"
+            />
+            <figcaption class="mt-3">
+              <p class="m-0 font-serif text-base font-semibold text-[var(--text-primary)]">
+                Top Academic Achiever — Dean’s List
+              </p>
+              <p class="m-0 mt-1 text-xs text-[var(--text-secondary)]">
+                Tilted oval crystal trophy on an emerald faceted glass base presented at the SUTECH
+                Top Achievers Ceremony.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="surface-card m-0 overflow-hidden p-4">
+            <img
+              src={withBase('/images/awards/award-excellence-case.jpg')}
+              alt="SUTECH Award of Excellence crystal plaque in gold-trimmed navy presentation case"
+              loading="lazy"
+              decoding="async"
+              class="h-64 w-full rounded border border-[var(--border)] bg-[var(--surface-subtle)] object-contain p-2"
+            />
+            <figcaption class="mt-3">
+              <p class="m-0 font-serif text-base font-semibold text-[var(--text-primary)]">
+                Award of Excellence — Academic Top Achiever
+              </p>
+              <p class="m-0 mt-1 text-xs text-[var(--text-secondary)]">
+                Clear polygonal crystal plaque housed in a gold-trimmed navy presentation case from
+                Elsewedy University of Technology.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+
         <ul class="mt-6 m-0 space-y-4 p-0 list-none">
           {academicHonors.map((honor) => (
             <li class="surface-card p-5">
-              <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-                <h3 class="m-0 font-serif text-base font-semibold text-[var(--text-primary)]">
-                  {honor.title}
-                </h3>
+              <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                <div class="flex items-start gap-3">
+                  {honor.organizationId && (
+                    <OrganizationLogo orgId={honor.organizationId} size="sm" showName={false} />
+                  )}
+                  <div>
+                    <h3 class="m-0 font-serif text-base font-semibold text-[var(--text-primary)]">
+                      {honor.title}
+                    </h3>
+                    <p class="m-0 mt-0.5 text-xs font-medium text-[var(--accent-secondary)]">
+                      {honor.issuer}
+                    </p>
+                  </div>
+                </div>
                 {honor.period && (
-                  <span class="font-mono text-xs text-[var(--text-muted)]">{honor.period}</span>
+                  <span class="shrink-0 font-mono text-xs text-[var(--text-muted)]">{honor.period}</span>
                 )}
               </div>
-              <p class="m-0 mt-0.5 text-xs font-medium text-[var(--accent-secondary)]">{honor.issuer}</p>
               <p class="m-0 mt-2 text-sm text-[var(--text-secondary)]">{honor.description}</p>
             </li>
           ))}
@@ -81,11 +195,16 @@ import { educationRecords, academicHonors, certifications } from '@data/educatio
             <article class="surface-card p-5">
               <div class="flex items-center justify-between gap-2">
                 <span class="status-label status-label--published">Completed</span>
-                <span class="font-mono text-xs text-[var(--text-muted)]">{cert.provider}</span>
+                {cert.organizationId ? (
+                  <OrganizationLogo orgId={cert.organizationId} size="sm" showName={false} />
+                ) : (
+                  <span class="font-mono text-xs text-[var(--text-muted)]">{cert.provider}</span>
+                )}
               </div>
               <h3 class="mt-2.5 font-serif text-base font-semibold text-[var(--text-primary)]">
                 {cert.title}
               </h3>
+              <p class="m-0 mt-0.5 font-mono text-xs text-[var(--text-muted)]">{cert.provider}</p>
               <p class="m-0 mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                 {cert.description}
               </p>

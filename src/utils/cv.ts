@@ -16,22 +16,17 @@ export interface CvDocumentInfo {
   summary: string;
 }
 
-function inspectPdf(filename: string): { available: boolean; size: number; mtime: string } {
+function inspectPdf(filename: string): { available: boolean; size: number } {
   const fullPath = path.resolve(process.cwd(), 'public', 'documents', filename);
   try {
     const stat = fs.statSync(fullPath);
     if (stat.isFile() && stat.size > 0) {
-      const dateStr = stat.mtime.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-      return { available: true, size: stat.size, mtime: dateStr };
+      return { available: true, size: stat.size };
     }
   } catch {
     // File not present
   }
-  return { available: false, size: 0, mtime: '' };
+  return { available: false, size: 0 };
 }
 
 export function getCvDocuments(): CvDocumentInfo[] {
@@ -47,35 +42,35 @@ export function getCvDocuments(): CvDocumentInfo[] {
       available: academic.available,
       fileSizeBytes: academic.size,
       fileSizeLabel: academic.available ? formatBytes(academic.size) : 'Unavailable',
-      lastUpdated: academic.mtime || 'December 2026',
-      documentType: 'PDF · 2 pages · Academic Research Focus',
+      lastUpdated: 'December 2026',
+      documentType: 'PDF · 2 pages · Research & Graduate Admissions',
       intendedAudience: [
         'University professors and research supervisors',
         'PhD and MSc admission committees',
-        'International scholarship selection committees',
         'Research internship selection committees',
+        'Academic collaborations and scholarship panels',
       ],
       summary:
         'Emphasizes academic standing, peer-reviewed publications, supervised and independent research experience, honors, and teaching.',
     },
     {
       id: 'technical',
-      title: 'Technical CV',
+      title: 'AI/ML Engineer CV',
       filename: 'Bakhom_Ramzy_Technical_CV.pdf',
       publicPath: '/documents/Bakhom_Ramzy_Technical_CV.pdf',
       available: technical.available,
       fileSizeBytes: technical.size,
       fileSizeLabel: technical.available ? formatBytes(technical.size) : 'Unavailable',
-      lastUpdated: technical.mtime || 'Pending upload',
-      documentType: 'PDF · Engineering & Industry Focus',
+      lastUpdated: 'December 2026',
+      documentType: 'PDF · 2 pages · AI Engineering & Data Science',
       intendedAudience: [
         'AI and machine learning engineering recruiters',
-        'Software engineering hiring managers',
-        'Industry internship programs',
-        'Technical consulting and engineering teams',
+        'Data science and applied ML hiring managers',
+        'Software engineering teams and industry internships',
+        'Technical engineering collaborators',
       ],
       summary:
-        'Highlights production software engineering, AI system implementations, freelance delivery, and applied technical skills.',
+        'Highlights production AI/ML engineering systems, Python and PyTorch benchmarks, agentic workflows, freelance delivery, and applied technical skills.',
     },
   ];
 }

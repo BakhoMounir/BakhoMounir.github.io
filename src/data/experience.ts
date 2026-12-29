@@ -4,6 +4,8 @@ export interface ExperienceItem {
   id: string;
   role: string;
   organization: string;
+  organizationId?: string;
+  secondaryOrganizationId?: string;
   location: string;
   period: string;
   group: ExperienceGroup;
@@ -17,6 +19,7 @@ export const experienceItems: ExperienceItem[] = [
     id: 'cloudpilot-research',
     role: 'Undergraduate Researcher — CloudPilot',
     organization: 'Elsewedy University of Technology (SUTECH)',
+    organizationId: 'sutech',
     location: 'Cairo, Egypt',
     period: 'September 2026 – Present',
     group: 'research',
@@ -33,6 +36,7 @@ export const experienceItems: ExperienceItem[] = [
     id: 'rl-routing-research',
     role: 'Undergraduate Researcher — RL Routing Robustness',
     organization: 'Elsewedy University of Technology (SUTECH)',
+    organizationId: 'sutech',
     location: 'Cairo, Egypt',
     period: 'October 2026 – Present',
     group: 'research',
@@ -40,7 +44,7 @@ export const experienceItems: ExperienceItem[] = [
       'Supervised research project (supervised by Mariam Labib) studying how manipulated link-utilization telemetry affects PPO routing decisions in Software-Defined Networks.',
     highlights: [
       'Implemented controlled synthetic simulation scenarios, poisoning protocols, and deterministic shortest-hop and greedy baselines.',
-      'Auditing implementation fidelity and multi-seed reproducibility before finalizing defensive robustness evaluations.',
+      'Auditing implementation fidelity and multi-seed reproducibility across 8-node and NSFNET-style 14-node simulations.',
     ],
     relatedHref: '/research/rl-routing-robustness',
   },
@@ -48,6 +52,7 @@ export const experienceItems: ExperienceItem[] = [
     id: 'reglat-research',
     role: 'Undergraduate Researcher — REGLAT (Second Author)',
     organization: 'AlexandriaX-2026 Shared Task · ArabicNLP 2026',
+    organizationId: 'acl',
     location: 'Cairo, Egypt',
     period: 'August 2026 – Present',
     group: 'research',
@@ -63,6 +68,7 @@ export const experienceItems: ExperienceItem[] = [
     id: 'distilbert-research',
     role: 'Undergraduate Researcher — Efficient Transformer Inference (First Author)',
     organization: 'Elsewedy University of Technology (SUTECH)',
+    organizationId: 'sutech',
     location: 'Cairo, Egypt',
     period: '2026',
     group: 'research',
@@ -85,48 +91,67 @@ export const experienceItems: ExperienceItem[] = [
       'Delivering practical predictive modeling, workflow automation, and Python decision-support applications for international and local clients.',
     highlights: [
       'Completed over 30 orders across 15 unique clients, maintaining a 5-star rating with 6 repeat clients.',
-      'Built predictive models, automated recurring data-processing pipelines, and delivered lightweight Python decision-support tools.',
+      'Built predictive models from scratch, automated recurring data-processing pipelines, and developed automated Python decision-support tools.',
     ],
   },
   {
     id: 'cib-intern',
-    role: 'Summer Intern — Green Leap Programme',
+    role: 'Summer Intern — The Green Leap Programme',
     organization: 'Commercial International Bank (CIB)',
+    organizationId: 'cib',
     location: 'Cairo, Egypt',
     period: 'September 2025',
     group: 'professional',
     summary:
-      'Participated in CIB’s Green Leap Programme focused on environmental, social, and governance (ESG) frameworks and data-driven digital transformation.',
+      'Participated in The Green Leap Programme, part of the CIB summer internship program, exploring ESG metrics and data-driven digital transformation.',
     highlights: [
-      'Explored ESG reporting metrics, sustainability indicators, and enterprise digital transformation practices in the banking sector.',
+      'Explored environmental, social, and governance (ESG) metrics, sustainability frameworks, and data-driven digital transformation practices.',
     ],
   },
   {
     id: 'depi-trainee',
-    role: 'Data Science Trainee',
-    organization: 'Digital Egypt Pioneers Initiative (DEPI) — MCIT & IBM',
+    role: 'Data Science Trainee — Data Scientist Track',
+    organization: 'Digital Egypt Pioneers Initiative (DEPI) · Sponsored by MCIT Egypt',
+    organizationId: 'depi',
+    secondaryOrganizationId: 'mcit',
     location: 'Cairo, Egypt',
-    period: 'October 2024 – May 2025',
+    period: 'Completed May 2025',
     group: 'professional',
     summary:
-      'Completed intensive applied data science training delivered jointly by the Egyptian Ministry of Communications and Information Technology (MCIT) and IBM.',
+      'Completed the core learning outcomes of the Digital Egypt Pioneers Program Data Scientist track, sponsored by Egypt’s Ministry of Communications and Information Technology (MCIT) with IBM curriculum.',
     highlights: [
-      'Trained across Python, SQL, data preparation, classification, regression, and time-series forecasting.',
-      'Recognized with the DEPI Data Science Top Achiever award.',
+      'Prepared datasets in Python and SQL and compared models for classification, regression, and time-series forecasting.',
+      'Awarded Certificate of Achievement upon completing core program outcomes (Completed May 2025).',
+    ],
+  },
+  {
+    id: 'act-intern',
+    role: 'POS Installer Intern — POS Services Delivery Department',
+    organization: 'Advanced Computer Technology (ACT)',
+    organizationId: 'act',
+    location: 'Giza, Egypt',
+    period: 'July 2024',
+    group: 'professional',
+    summary:
+      'One-month summer internship in the POS Services Delivery Department through the ACT Summer Internship Program.',
+    highlights: [
+      'Designed complete point-of-sale systems and installed and configured the hardware and software for each setup.',
     ],
   },
   {
     id: 'ieee-instructor',
     role: 'AI Instructor & Member',
     organization: 'IEEE Student Branch, Elsewedy University of Technology',
+    organizationId: 'ieee',
+    secondaryOrganizationId: 'sutech',
     location: 'Cairo, Egypt',
     period: 'December 2025 – Present',
     group: 'teaching',
     summary:
-      'Teaching foundational Python and artificial intelligence workshops while building open educational tools for undergraduate students.',
+      'Teaching introductory Python and artificial intelligence workshops while building open educational tools for undergraduate students.',
     highlights: [
-      'Lead introductory Python programming and AI workshops for university peers.',
-      'Support technical student activities and developed the open-source, browser-local ATS CV Builder as a volunteer educational resource.',
+      'Lead introductory Python programming and AI workshops and help organize technical student events.',
+      'Built ATS CV Builder as a volunteer developer so students can edit and export PDF, Word, and plain-text CVs locally without uploading personal data.',
     ],
     relatedHref: '/projects/ats-cv-builder',
   },
@@ -134,13 +159,14 @@ export const experienceItems: ExperienceItem[] = [
     id: 'python-ta',
     role: 'Python Bootcamp Teaching Assistant',
     organization: 'Elsewedy University of Technology (SUTECH)',
+    organizationId: 'sutech',
     location: 'Cairo, Egypt',
     period: 'February 2024',
     group: 'teaching',
     summary:
       'Selected as a top-performing undergraduate to assist students during the university’s introductory Python bootcamp.',
     highlights: [
-      'Explained foundational Python programming concepts and guided students through coding exercises and debugging.',
+      'Explained foundational Python programming concepts and helped students debug programming exercises.',
     ],
   },
 ];

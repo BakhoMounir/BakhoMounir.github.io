@@ -7,12 +7,13 @@ import { withBase } from '@utils/url';
 
 const cvDocs = getCvDocuments();
 const availableDocs = cvDocs.filter((d) => d.available);
-const academicDoc = cvDocs.find((d) => d.id === 'academic');
+const academicDoc = cvDocs.find((d) => d.id === 'academic' && d.available);
+const technicalDoc = cvDocs.find((d) => d.id === 'technical' && d.available);
 ---
 
 <BaseLayout
   title="Curriculum Vitae"
-  description={`Downloadable Curriculum Vitae for ${profile.fullName}, tailored for academic research admissions and AI engineering roles.`}
+  description={`Downloadable Academic CV and AI/ML Engineer CV for ${profile.fullName}.`}
 >
   <div class="site-container py-10 md:py-14">
     <div class="reading-container">
@@ -27,86 +28,109 @@ const academicDoc = cvDocs.find((d) => d.id === 'academic');
         <p class="eyebrow m-0">Curriculum Vitae</p>
         <h1 class="mt-2">Curriculum Vitae</h1>
         <p class="mt-2 mb-0 text-base text-[var(--text-secondary)]">
-          Download the current PDF version tailored to your review context. Direct contact details
-          are preserved inside the downloadable PDFs.
+          Choose the document version tailored to your review context—Academic CV for research and
+          graduate admissions, or AI/ML Engineer CV for engineering and data science roles.
         </p>
       </header>
 
-      <div class="mt-8 grid gap-6">
+      <!-- Equal Visibility Side-by-Side CV Cards -->
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
         {availableDocs.map((doc) => (
-          <section class="surface-card p-6">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="status-label status-label--published">Available · PDF</span>
-              <span class="font-mono text-xs text-[var(--text-muted)]">
-                {doc.fileSizeLabel} · Updated {doc.lastUpdated}
-              </span>
+          <section class="surface-card flex flex-col justify-between p-6">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="status-label status-label--published">PDF · {doc.fileSizeLabel}</span>
+                <span class="font-mono text-xs text-[var(--text-muted)]">
+                  Updated {doc.lastUpdated}
+                </span>
+              </div>
+
+              <h2 class="mt-3 font-serif text-2xl font-semibold text-[var(--text-primary)]">
+                {doc.title}
+              </h2>
+              <p class="mt-1 font-mono text-xs text-[var(--text-muted)]">{doc.documentType}</p>
+              <p class="mt-3 text-sm text-[var(--text-secondary)]">{doc.summary}</p>
+
+              <div class="mt-4">
+                <p class="m-0 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  Intended Audience
+                </p>
+                <ul class="mt-1.5 mb-0 space-y-1 pl-4 text-xs text-[var(--text-secondary)]">
+                  {doc.intendedAudience.map((aud) => <li>{aud}</li>)}
+                </ul>
+              </div>
             </div>
 
-            <h2 class="mt-3 font-serif text-2xl font-semibold text-[var(--text-primary)]">
-              {doc.title}
-            </h2>
-            <p class="mt-1 text-xs font-mono text-[var(--text-muted)]">{doc.documentType}</p>
-            <p class="mt-3 text-sm text-[var(--text-secondary)]">{doc.summary}</p>
-
-            <div class="mt-4">
-              <p class="m-0 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                Intended Audience
-              </p>
-              <ul class="mt-1.5 mb-0 grid gap-1 pl-4 text-xs text-[var(--text-secondary)] sm:grid-cols-2">
-                {doc.intendedAudience.map((aud) => <li>{aud}</li>)}
-              </ul>
-            </div>
-
-            <div class="mt-5 flex flex-wrap gap-3">
+            <div class="mt-6 flex flex-wrap gap-2.5 border-t border-[var(--border)] pt-4">
               <a
                 href={withBase(doc.publicPath)}
                 download={doc.filename}
-                class="btn-primary text-sm"
+                class="btn-primary text-xs"
               >
-                Download {doc.title} ({doc.fileSizeLabel})
+                Download PDF ({doc.fileSizeLabel})
               </a>
               <a
                 href={withBase(doc.publicPath)}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-secondary text-sm"
+                class="btn-secondary text-xs"
               >
-                Open PDF in New Tab ↗
+                View PDF ↗
               </a>
             </div>
           </section>
         ))}
       </div>
 
-      <!-- Optional Responsive PDF Preview for Available Academic CV -->
-      {academicDoc && academicDoc.available && (
+      <!-- Inline Preview Switcher for Both CVs -->
+      {(academicDoc || technicalDoc) && (
         <section class="mt-10">
-          <div class="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-2.5">
-            <h2 class="m-0 text-xl">Document Preview — Academic CV</h2>
-            <a
-              href={withBase(academicDoc.publicPath)}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-xs font-medium text-[var(--accent)] hover:underline"
-            >
-              Open fullscreen ↗
-            </a>
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+            <h2 class="m-0 text-xl">Inline PDF Preview</h2>
+            <div class="flex items-center gap-2" role="tablist" aria-label="Choose CV preview">
+              {academicDoc && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-cv-preview={withBase(academicDoc.publicPath)}
+                  data-cv-title="Academic CV"
+                  class="cv-preview-tab rounded border border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent)]"
+                >
+                  Academic CV
+                </button>
+              )}
+              {technicalDoc && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-cv-preview={withBase(technicalDoc.publicPath)}
+                  data-cv-title="AI/ML Engineer CV"
+                  class="cv-preview-tab rounded border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  AI/ML Engineer CV
+                </button>
+              )}
+            </div>
           </div>
+
           <div class="mt-4 overflow-hidden rounded border border-[var(--border)] bg-[var(--surface)]">
             <object
-              data={`${withBase(academicDoc.publicPath)}#view=FitH`}
+              id="cv-pdf-object"
+              data={`${withBase((academicDoc || technicalDoc)!.publicPath)}#view=FitH`}
               type="application/pdf"
               class="h-[720px] w-full"
-              aria-label="Embedded preview of Bakhom Ramzy Academic CV PDF"
+              aria-label="Embedded preview of Bakhom Ramzy CV PDF"
             >
               <div class="p-6 text-center text-sm text-[var(--text-secondary)]">
                 <p class="m-0">Your browser does not display inline PDF previews.</p>
                 <a
-                  href={withBase(academicDoc.publicPath)}
-                  download={academicDoc.filename}
+                  href={withBase((academicDoc || technicalDoc)!.publicPath)}
+                  download={(academicDoc || technicalDoc)!.filename}
                   class="btn-primary mt-3 text-xs"
                 >
-                  Download Academic CV PDF
+                  Download PDF
                 </a>
               </div>
             </object>
@@ -116,3 +140,32 @@ const academicDoc = cvDocs.find((d) => d.id === 'academic');
     </div>
   </div>
 </BaseLayout>
+
+<script is:inline>
+  (function () {
+    const tabs = document.querySelectorAll('.cv-preview-tab');
+    const obj = document.getElementById('cv-pdf-object');
+    if (!obj || tabs.length === 0) return;
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const src = tab.getAttribute('data-cv-preview');
+        const title = tab.getAttribute('data-cv-title') || 'CV';
+        if (!src) return;
+        obj.setAttribute('data', src + '#view=FitH');
+        obj.setAttribute('aria-label', 'Embedded preview of Bakhom Ramzy ' + title + ' PDF');
+
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', String(active));
+          t.classList.toggle('border-[var(--accent)]', active);
+          t.classList.toggle('bg-[var(--accent-soft)]', active);
+          t.classList.toggle('text-[var(--accent)]', active);
+          t.classList.toggle('border-[var(--border)]', !active);
+          t.classList.toggle('bg-[var(--surface)]', !active);
+          t.classList.toggle('text-[var(--text-secondary)]', !active);
+        });
+      });
+    });
+  })();
+</script>

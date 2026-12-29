@@ -8,9 +8,28 @@ function check(condition, message) {
   if (!condition) errors.push(message);
 }
 
-// 1. Verify Academic CV PDF exists and is non-empty
+// 1. Verify both Academic CV and Technical CV PDFs exist and are non-empty
 const academicCv = path.join(root, 'public', 'documents', 'Bakhom_Ramzy_Academic_CV.pdf');
+const technicalCv = path.join(root, 'public', 'documents', 'Bakhom_Ramzy_Technical_CV.pdf');
 check(fs.existsSync(academicCv) && fs.statSync(academicCv).size > 10000, 'Academic CV PDF is missing or invalid.');
+check(fs.existsSync(technicalCv) && fs.statSync(technicalCv).size > 10000, 'Technical CV PDF is missing or invalid.');
+
+// 1b. Verify NO private certificate scans, ZIPs, or internal briefs exist in public/ or dist/
+const forbiddenFiles = ['Work_certificates.pdf', 'top_achievement_certificates.pdf', 'START_HERE.md', 'ANTIGRAVITY.md', 'Bakhom_3D_Portfolio_Antigravity.zip'];
+for (const dirName of ['public', 'dist']) {
+  const dirPath = path.join(root, dirName);
+  if (!fs.existsSync(dirPath)) continue;
+  const walk = (d) => {
+    for (const ent of fs.readdirSync(d, { withFileTypes: true })) {
+      const full = path.join(d, ent.name);
+      if (ent.isDirectory()) walk(full);
+      else if (forbiddenFiles.includes(ent.name)) {
+        errors.push(`Forbidden private/internal file found in ${dirName}/: ${path.relative(root, full)}`);
+      }
+    }
+  };
+  walk(dirPath);
+}
 
 // 2. Verify no forbidden publication (ICHSSAI-26) in src/data/publications.ts
 const pubSrc = fs.readFileSync(path.join(root, 'src', 'data', 'publications.ts'), 'utf8');

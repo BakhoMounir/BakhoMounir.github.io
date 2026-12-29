@@ -4,6 +4,9 @@ export interface ProfileConfig {
   initials: string;
   headline: string;
   shortBio: string;
+  portraitPath: string;
+  portraitWidth: number;
+  portraitHeight: number;
   location: string;
   institution: string;
   institutionShort: string;
@@ -27,7 +30,10 @@ export const profile: ProfileConfig = {
   initials: 'BR',
   headline: 'AI Engineer & Undergraduate Researcher',
   shortBio:
-    'Final-year Artificial Intelligence and Data Science undergraduate at Elsewedy University of Technology in Egypt. My research focuses on efficient machine learning systems, dialectal Arabic natural language processing, and reliable AI agents, studying how computational efficiency and predictive performance change under practical deployment conditions.',
+    'I started by designing and installing point-of-sale systems in Egypt. Today, I study how AI systems behave under different workloads. At Elsewedy University of Technology, I work on efficient Transformer inference, Arabic language processing, and AI-assisted cloud deployment.',
+  portraitPath: '/images/bakhom-ramzy-portrait.webp',
+  portraitWidth: 136,
+  portraitHeight: 137,
   location: 'Cairo, Egypt',
   institution: 'Elsewedy University of Technology (SUTECH)',
   institutionShort: 'SUTECH',
@@ -40,7 +46,7 @@ export const profile: ProfileConfig = {
   siteUrl: 'https://bakhomounir.github.io',
   lastUpdated: 'December 2026',
   availabilityNote:
-    'Open to research collaborations, graduate research opportunities, research internships, and AI engineering projects.',
+    'Open to research collaborations, graduate research opportunities, research internships, and AI engineering roles.',
   primaryDirection: 'Efficient and reliable AI systems',
   secondaryDirections: [
     'Transformer inference optimization',

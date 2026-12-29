@@ -1,14 +1,53 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Breadcrumbs from '@components/common/Breadcrumbs.astro';
+import OrganizationLogo from '@components/common/OrganizationLogo.astro';
 import { profile } from '@data/profile';
 import { skillCategories } from '@data/skills';
 import { withBase } from '@utils/url';
+
+const journeySteps = [
+  {
+    period: 'July 2024',
+    title: 'POS Installer Intern — Advanced Computer Technology (ACT)',
+    orgId: 'act',
+    summary: 'Designed complete point-of-sale systems and installed and configured the hardware and software for each setup in Giza, Egypt.',
+    href: '/experience#act-intern',
+  },
+  {
+    period: 'Completed May 2025',
+    title: 'Data Science Trainee — Digital Egypt Pioneers Program (DEPI)',
+    orgId: 'mcit',
+    summary: 'Prepared data in Python and SQL and compared models for classification, regression, and time-series forecasting.',
+    href: '/experience#depi-trainee',
+  },
+  {
+    period: 'September 2025',
+    title: 'Summer Intern — CIB Green Leap Programme',
+    orgId: 'cib',
+    summary: 'Explored environmental, social, and governance (ESG) metrics and data-driven digital transformation.',
+    href: '/experience#cib-intern',
+  },
+  {
+    period: 'June–August 2026',
+    title: 'HKUST(GZ) Summer School (Sponsored by SUTECH)',
+    orgId: 'hkustgz',
+    summary: 'Seven weeks in Guangzhou studying Machine Learning Systems and Theories in Data Science.',
+    href: '/education#international-experience',
+  },
+  {
+    period: '2026–Present',
+    title: 'Efficient ML Systems, Arabic NLP & CloudPilot Research',
+    orgId: 'sutech',
+    summary: 'Published first-author DistilBERT INT8 research at ICAAD 2026, second-author ArabicNLP 2026 paper, and developing CloudPilot.',
+    href: '/research',
+  },
+];
 ---
 
 <BaseLayout
   title="About"
-  description={`Academic biography, research philosophy, and technical profile of ${profile.fullName}.`}
+  description={`Academic biography, engineering journey, and research philosophy of ${profile.fullName}.`}
   ogType="profile"
 >
   <div class="site-container py-10 md:py-14">
@@ -20,135 +59,101 @@ import { withBase } from '@utils/url';
         ]}
       />
 
-      <header class="border-b border-[var(--border)] pb-7">
-        <p class="eyebrow m-0">Biography &amp; Research Philosophy</p>
-        <h1 class="mt-2">About Me</h1>
-        <p class="mt-2 mb-0 text-base text-[var(--text-secondary)]">
-          {profile.fullName} — {profile.headline} based in {profile.location}.
-        </p>
+      <header class="flex flex-col gap-5 border-b border-[var(--border)] pb-7 sm:flex-row sm:items-center">
+        <img
+          src={withBase(profile.portraitPath)}
+          alt="Bakhom Ramzy"
+          width={profile.portraitWidth}
+          height={profile.portraitHeight}
+          decoding="async"
+          class="h-24 w-24 shrink-0 rounded-lg border border-[var(--border-strong)] object-cover object-top sm:h-28 sm:w-28"
+        />
+        <div>
+          <p class="eyebrow m-0">Biography &amp; Research Philosophy</p>
+          <h1 class="mt-1.5 mb-1">About Me</h1>
+          <p class="m-0 text-base text-[var(--text-secondary)]">
+            {profile.fullName} — {profile.headline} based in {profile.location}.
+          </p>
+        </div>
       </header>
 
-      <!-- First-Person Academic Narrative -->
+      <!-- First-Person Journey Narrative (ANTIGRAVITY.md) -->
       <section class="prose-academic mt-8">
+        <h2>From point-of-sale systems to machine learning research</h2>
+
         <p>
-          I am a final-year undergraduate studying Artificial Intelligence and Data Science at
-          Elsewedy University of Technology (SUTECH) in Egypt, where I hold a full-tuition merit
-          scholarship and maintain a 4.0/4.3 CGPA (ranked 2nd in my department and among the top
-          five students in the faculty of more than 350 students). My academic and engineering work
-          centers on a recurring practical question: how do machine learning models and language
-          model systems behave once they leave idealized benchmarks and face real hardware, data,
-          and verification constraints?
+          In July 2024, I designed complete point-of-sale systems at{' '}
+          <a href={withBase('/experience#act-intern')}>Advanced Computer Technology</a> in Giza,
+          Egypt. I worked on both sides of each installation, configuring the software and setting up
+          the hardware it ran on.
         </p>
 
         <p>
-          That question has shaped my research across three connected areas. In efficient machine
-          learning systems, I led a multi-core CPU benchmarking study on DistilBERT showing that
-          dynamic INT8 quantization is not universally faster than FP32—it delivers a 5.04× speedup
-          at batch size 1 and peaks at 100.58 samples/s at batch size 16, yet drops to 0.86× at
-          batch size 64. In natural language processing, I collaborated on the REGLAT submission to
-          AlexandriaX-2026 (published in the ArabicNLP 2026 Shared Tasks proceedings), diagnosing
-          character-boundary errors and scorer mismatches in dialectal Arabic machine translation
-          evaluation. Most recently, in my graduation research project CloudPilot, I study how
-          deterministic cross-layer repository analysis and selective LLM routing can cut
-          unnecessary model invocations while checking outputs against structured verifiers.
+          At the <a href={withBase('/experience#depi-trainee')}>Digital Egypt Pioneers Initiative</a>,
+          I learned to prepare data in Python and SQL and compare models for classification,
+          regression, and forecasting. At{' '}
+          <a href={withBase('/experience#cib-intern')}>Commercial International Bank</a>, I explored
+          how organizations use environmental, social, and governance metrics to guide digital
+          transformation decisions.
         </p>
 
         <p>
-          In summer 2026, I was selected as one of two students from over 1,000 SUTECH undergraduates
-          to attend a fully sponsored seven-week summer school at the Hong Kong University of Science
-          and Technology (Guangzhou), completing coursework in Machine Learning Systems and Theories
-          for Data Science. That experience reinforced my goal of pursuing graduate and doctoral
-          research in efficient, empirically grounded AI systems.
+          In 2026, Elsewedy University of Technology sponsored my seven-week summer school at{' '}
+          <a href={withBase('/education#international-experience')}>HKUST(GZ) in Guangzhou, China</a>.
+          Studying distributed training, parallel computing, model serving, algorithmic stability,
+          and generalization gave me a wider view of the systems behind a model.
         </p>
 
         <p>
-          Alongside research, I enjoy teaching and building clear tools for students. I serve as an
-          AI Instructor with the IEEE Student Branch at SUTECH, previously assisted with the
-          university’s Python bootcamp, and built the browser-local ATS CV Builder as a volunteer
-          educational tool. I also work independently as a freelance data science and automation
-          engineer, delivering Python models and data workflows for 15 clients across more than 30
-          completed orders.
+          That connection between hardware and software runs through my research today. In my{' '}
+          <a href={withBase('/research/efficient-transformer-inference')}>DistilBERT experiments</a>,
+          a change in batch size turned a 5.04× speedup into a 0.86× slowdown on the same 96-core
+          CPU. In <a href={withBase('/research/cloudpilot')}>CloudPilot</a>, I ask when a cloud
+          deployment decision actually needs a language model rather than deterministic cross-layer
+          verification.
+        </p>
+
+        <p>
+          Alongside research and freelance engineering, I teach introductory Python and AI workshops
+          through the <a href={withBase('/experience#ieee-instructor')}>IEEE Student Branch at SUTECH</a>,
+          previously assisted with the university Python bootcamp, and built{' '}
+          <a href={withBase('/projects/ats-cv-builder')}>ATS CV Builder</a> so students can format
+          and export CVs locally in the browser without uploading personal data.
         </p>
 
         <h2>Research Philosophy</h2>
         <p>
-          Good empirical ML research should make it easy for another researcher to verify,
-          challenge, or falsify a claim. In my experiments and software, I prioritize six principles:
+          Good empirical ML research should make it straightforward for another researcher to verify,
+          challenge, or falsify a claim:
         </p>
         <ul>
-          <li>
-            <strong>Reproducibility by construction:</strong> Fixed seeds, pinned splits, automated
-            test suites, and checksums linking reported numbers to generated artifacts.
-          </li>
-          <li>
-            <strong>Fair experimental comparisons:</strong> Evaluating proposed methods against
-            strong, properly tuned baselines—including simple linear, lexical, or relational models.
-          </li>
-          <li>
-            <strong>Statistical validation:</strong> Using paired tests, cluster bootstrapping, and
-            multiple-testing corrections where appropriate, without over-interpreting non-significant
-            results.
-          </li>
-          <li>
-            <strong>Transparent limitations:</strong> Documenting where a method regresses, where a
-            scorer mismatch occurred, or where a benchmark split is too narrow to generalize.
-          </li>
-          <li>
-            <strong>Practical deployment constraints:</strong> Measuring tail latency, batch scaling,
-            API call volume, and failure modes alongside headline accuracy.
-          </li>
-          <li>
-            <strong>Computational efficiency:</strong> Using deterministic analysis or smaller models
-            whenever they solve a subproblem reliably, reserving heavier models for genuine ambiguity.
-          </li>
+          <li><strong>Reproducibility by construction:</strong> Fixed seeds, pinned splits, automated test suites, and checksums linking reported numbers to generated artifacts.</li>
+          <li><strong>Fair experimental comparisons:</strong> Testing proposed methods against strong, properly tuned linear, lexical, or relational baselines.</li>
+          <li><strong>Transparent limitations:</strong> Reporting where a method regresses, where a scorer mismatch occurred, or where an evaluation split is narrow.</li>
+          <li><strong>Practical deployment constraints:</strong> Measuring tail latency, batch scaling, API call counts, and failure modes alongside headline accuracy.</li>
         </ul>
       </section>
 
-      <!-- Compact Structured Focus Grid -->
-      <section class="mt-10 grid gap-5 sm:grid-cols-2">
-        <div class="surface-card p-5">
-          <h2 class="font-serif text-base font-semibold text-[var(--text-primary)]">Current Research Focus</h2>
-          <p class="mt-2 mb-0 text-sm text-[var(--text-secondary)]">
-            Efficient Transformer inference, deterministic cross-layer analysis with selective LLM
-            routing (CloudPilot), and robustness of PPO routing under corrupted network telemetry.
-          </p>
-          <a href={withBase('/research')} class="mt-3 inline-block text-xs font-medium text-[var(--accent)] hover:underline">
-            Explore research overview →
-          </a>
-        </div>
-
-        <div class="surface-card p-5">
-          <h2 class="font-serif text-base font-semibold text-[var(--text-primary)]">Collaboration Interests</h2>
-          <p class="mt-2 mb-0 text-sm text-[var(--text-secondary)]">
-            Graduate research labs, research internships, and joint empirical studies in ML systems,
-            Arabic/multilingual NLP evaluation, and verifiable agentic software engineering.
-          </p>
-          <a href={withBase('/contact')} class="mt-3 inline-block text-xs font-medium text-[var(--accent)] hover:underline">
-            Get in touch →
-          </a>
-        </div>
-
-        <div class="surface-card p-5">
-          <h2 class="font-serif text-base font-semibold text-[var(--text-primary)]">Teaching &amp; Community</h2>
-          <p class="mt-2 mb-0 text-sm text-[var(--text-secondary)]">
-            AI Instructor at IEEE SUTECH Student Branch, former Python Bootcamp TA, and creator of
-            the open-source browser-local ATS CV Builder for university students.
-          </p>
-          <a href={withBase('/experience')} class="mt-3 inline-block text-xs font-medium text-[var(--accent)] hover:underline">
-            View experience &amp; teaching →
-          </a>
-        </div>
-
-        <div class="surface-card p-5">
-          <h2 class="font-serif text-base font-semibold text-[var(--text-primary)]">Academic Background</h2>
-          <p class="mt-2 mb-0 text-sm text-[var(--text-secondary)]">
-            B.Eng.Tech. in AI &amp; Data Science at SUTECH (4.0/4.3 CGPA) and funded seven-week
-            summer school participant at HKUST(GZ).
-          </p>
-          <a href={withBase('/education')} class="mt-3 inline-block text-xs font-medium text-[var(--accent)] hover:underline">
-            View education &amp; honors →
-          </a>
-        </div>
+      <!-- Chronological Journey with Institutional Marks -->
+      <section class="mt-10 border-t border-[var(--border)] pt-9">
+        <p class="eyebrow m-0">Chronological Journey</p>
+        <h2 class="mt-1.5">Hardware, Data, Systems &amp; Research</h2>
+        <ol class="mt-5 m-0 space-y-4 p-0 list-none">
+          {journeySteps.map((step) => (
+            <li class="surface-card p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <OrganizationLogo orgId={step.orgId} size="sm" showName={false} />
+                <span class="font-mono text-xs text-[var(--text-muted)]">{step.period}</span>
+              </div>
+              <h3 class="mt-2.5 font-serif text-base font-semibold text-[var(--text-primary)]">
+                <a href={withBase(step.href)} class="text-[var(--text-primary)] hover:text-[var(--accent)]">
+                  {step.title}
+                </a>
+              </h3>
+              <p class="mt-1 mb-0 text-sm text-[var(--text-secondary)]">{step.summary}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <!-- Technical Skills (Categorized, zero percentage bars) -->
@@ -157,7 +162,6 @@ import { withBase } from '@utils/url';
         <h2 class="mt-1.5">Technical Skills</h2>
         <p class="text-sm text-[var(--text-secondary)]">
           Technologies and research methodologies grounded in completed projects and experiments.
-          Linked items open a representative project or case study.
         </p>
 
         <div class="mt-6 grid gap-5 sm:grid-cols-2">

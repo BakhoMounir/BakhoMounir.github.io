@@ -43,10 +43,10 @@ test.describe('Core Routes & Responsive Integrity', () => {
     });
   }
 
-  test('has no horizontal overflow on 320px and 375px mobile viewports', async ({ page }) => {
-    for (const width of [320, 375]) {
+  test('has no horizontal overflow on 320px, 360px, 375px, and 768px viewports', async ({ page }) => {
+    for (const width of [320, 360, 375, 768]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const route of ['/', '/research/efficient-transformer-inference', '/research/cloudpilot', '/publications', '/projects']) {
+      for (const route of ['/', '/research/efficient-transformer-inference', '/research/cloudpilot', '/publications', '/projects', '/education', '/cv']) {
         await page.goto(route, { waitUntil: 'networkidle' });
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth > document.documentElement.clientWidth
@@ -110,12 +110,67 @@ test.describe('Interactive Features', () => {
     await expect(page.locator('main')).toContainText('EuroSAT');
   });
 
-  test('Academic CV PDF is reachable and non-empty', async ({ request }) => {
-    const res = await request.get('/documents/Bakhom_Ramzy_Academic_CV.pdf');
-    expect(res.status()).toBe(200);
-    expect(res.headers()['content-type']).toContain('pdf');
-    const body = await res.body();
-    expect(body.length).toBeGreaterThan(50000);
+  test('Academic CV and Technical CV PDFs are reachable and non-empty', async ({ request }) => {
+    for (const pdfPath of [
+      '/documents/Bakhom_Ramzy_Academic_CV.pdf',
+      '/documents/Bakhom_Ramzy_Technical_CV.pdf',
+    ]) {
+      const res = await request.get(pdfPath);
+      expect(res.status()).toBe(200);
+      expect(res.headers()['content-type']).toContain('pdf');
+      const body = await res.body();
+      expect(body.length).toBeGreaterThan(50000);
+    }
+  });
+
+  test('Interactive 3D Research Desk supports selection, move, inspect rotation, reset, expand, and static fallback', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const desk = page.locator('#research-desk');
+    await expect(desk).toBeVisible();
+
+    // Expand workbench from 3 to 7 objects
+    await page.getByRole('button', { name: 'Explore my desk' }).click();
+    await expect(page.getByRole('button', { name: /CloudPilot Stack/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Guangzhou Notebook/i })).toBeVisible();
+
+    // Select Processor and toggle Batch 1 vs Batch 64
+    await page.getByRole('button', { name: /CPU Processor/i }).click();
+    await expect(desk).toHaveAttribute('data-selected-object', 'processor');
+    await page.getByRole('button', { name: /Batch 64/i }).click();
+    await expect(desk).toContainText('54.31 vs. 63.32');
+
+    // Keyboard/button move updates 3D coordinates when WebGL is active
+    const mode = await desk.getAttribute('data-desk-mode');
+    if (mode === '3d') {
+      const xBefore = await desk.getAttribute('data-obj-x');
+      await page.getByRole('button', { name: 'Move object right' }).click();
+      const xAfter = await desk.getAttribute('data-obj-x');
+      expect(xAfter).not.toBe(xBefore);
+
+      // Inspect mode rotation + Escape close + Reset restore
+      await page.getByRole('button', { name: 'Inspect Object' }).click();
+      await expect(desk).toHaveAttribute('data-inspect-mode', 'true');
+      await page.getByRole('button', { name: 'Rotate object right' }).click();
+      const rotAfter = await desk.getAttribute('data-obj-roty');
+      expect(rotAfter).not.toBe('0');
+
+      await page.keyboard.press('Escape');
+      await expect(desk).toHaveAttribute('data-inspect-mode', 'false');
+
+      await page.getByRole('button', { name: 'Reset desk' }).click();
+      await expect(desk).toHaveAttribute('data-obj-roty', '0');
+
+      // Verify triangle & draw call budgets (< 75k triangles, < 80 draw calls)
+      const tris = Number(await desk.getAttribute('data-triangles'));
+      const calls = Number(await desk.getAttribute('data-draw-calls'));
+      expect(tris).toBeLessThan(75000);
+      expect(calls).toBeLessThan(80);
+    }
+
+    // Static fallback toggle works
+    await page.getByRole('button', { name: 'Static View' }).click();
+    await expect(desk).toHaveAttribute('data-desk-mode', 'static');
+    await expect(desk).toContainText('Static Research Desk Mode');
   });
 
   test('404 page renders cleanly for unknown routes', async ({ page }) => {
