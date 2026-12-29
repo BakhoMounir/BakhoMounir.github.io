@@ -123,23 +123,39 @@ test.describe('Interactive Features', () => {
     }
   });
 
-  test('Interactive 3D Research Desk supports selection, move, inspect rotation, reset, expand, and static fallback', async ({ page }) => {
+  test('Interactive 3D Language AI Studio supports laptop labs, wall gallery, move, inspect rotation, reset, expand, and static fallback', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     const desk = page.locator('#research-desk');
     await expect(desk).toBeVisible();
+
+    // Verify Arabic NLP laptop lab & tile swap
+    await page.getByRole('button', { name: /Slide "table" into Place/i }).click();
+    await expect(desk).toContainText('The book is on the table.');
+
+    // Verify Retrieval evidence card flip
+    await page.getByRole('tab', { name: 'Retrieval' }).click();
+    await page.getByRole('button', { name: /Dense \(all-MiniLM-L6-v2\)/i }).click();
+    await expect(desk).toContainText('0.414 nDCG@10');
+
+    // Verify Explore the wall & Return to desk
+    await page.getByRole('button', { name: 'Explore the wall' }).click();
+    await expect(desk).toHaveAttribute('data-wall-mode', 'true');
+    await expect(desk).toContainText('Studio Gallery Wall');
+    await page.getByRole('button', { name: 'Return to desk', exact: true }).click();
+    await expect(desk).toHaveAttribute('data-wall-mode', 'false');
 
     // Expand workbench from 3 to 7 objects
     await page.getByRole('button', { name: 'Explore my desk' }).click();
     await expect(page.getByRole('button', { name: /CloudPilot Stack/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /Guangzhou Notebook/i })).toBeVisible();
 
-    // Select Processor and toggle Batch 1 vs Batch 64
+    // Select Processor and toggle Batch 64
     await page.getByRole('button', { name: /CPU Processor/i }).click();
     await expect(desk).toHaveAttribute('data-selected-object', 'processor');
     await page.getByRole('button', { name: /Batch 64/i }).click();
     await expect(desk).toContainText('54.31 vs. 63.32');
 
-    // Keyboard/button move updates 3D coordinates when WebGL is active
+    // Move, Inspect rotation, Escape close, Reset, and <75k tris / <80 calls budget
     const mode = await desk.getAttribute('data-desk-mode');
     if (mode === '3d') {
       const xBefore = await desk.getAttribute('data-obj-x');
@@ -147,7 +163,6 @@ test.describe('Interactive Features', () => {
       const xAfter = await desk.getAttribute('data-obj-x');
       expect(xAfter).not.toBe(xBefore);
 
-      // Inspect mode rotation + Escape close + Reset restore
       await page.getByRole('button', { name: 'Inspect Object' }).click();
       await expect(desk).toHaveAttribute('data-inspect-mode', 'true');
       await page.getByRole('button', { name: 'Rotate object right' }).click();
@@ -160,7 +175,6 @@ test.describe('Interactive Features', () => {
       await page.getByRole('button', { name: 'Reset desk' }).click();
       await expect(desk).toHaveAttribute('data-obj-roty', '0');
 
-      // Verify triangle & draw call budgets (< 75k triangles, < 80 draw calls)
       const tris = Number(await desk.getAttribute('data-triangles'));
       const calls = Number(await desk.getAttribute('data-draw-calls'));
       expect(tris).toBeLessThan(75000);
@@ -170,7 +184,7 @@ test.describe('Interactive Features', () => {
     // Static fallback toggle works
     await page.getByRole('button', { name: 'Static View' }).click();
     await expect(desk).toHaveAttribute('data-desk-mode', 'static');
-    await expect(desk).toContainText('Static Research Desk Mode');
+    await expect(desk).toContainText('Static Studio Gallery');
   });
 
   test('404 page renders cleanly for unknown routes', async ({ page }) => {

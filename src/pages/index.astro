@@ -64,13 +64,6 @@ const timelineHighlights = [
       'Completed core learning outcomes in Python, SQL, classification, regression, and forecasting (sponsored by MCIT Egypt).',
     href: '/experience#depi-trainee',
   },
-  {
-    period: 'Jul 2024',
-    title: 'POS Installer Intern — Advanced Computer Technology (ACT)',
-    detail:
-      'Designed complete point-of-sale systems and installed and configured hardware and software in Giza, Egypt.',
-    href: '/experience#act-intern',
-  },
 ];
 ---
 
@@ -84,27 +77,16 @@ const timelineHighlights = [
   <section class="border-b border-[var(--border)] bg-[var(--surface)]">
     <div class="site-container py-10 md:py-14">
       <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-        <!-- Left: Portrait, Name, Intro, Research & Both CV Links -->
+        <!-- Left: Name, Headline, Intro, Research & Both CV Links (Portrait is mounted on the studio wall to avoid duplication) -->
         <div class="min-w-0 lg:col-span-5">
-          <div class="flex items-center gap-4">
-            <img
-              src={withBase(profile.portraitPath)}
-              alt="Bakhom Ramzy"
-              width={profile.portraitWidth}
-              height={profile.portraitHeight}
-              decoding="async"
-              fetchpriority="high"
-              class="h-24 w-24 shrink-0 rounded-lg border border-[var(--border-strong)] object-cover object-top sm:h-28 sm:w-28"
-            />
-            <div class="min-w-0">
-              <p class="eyebrow m-0">{profile.location} · {profile.institutionShort}</p>
-              <h1 class="mt-1 mb-1 font-serif text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-                {profile.displayName}
-              </h1>
-              <p class="m-0 font-sans text-sm font-medium text-[var(--accent)] sm:text-base">
-                {profile.headline}
-              </p>
-            </div>
+          <div>
+            <p class="eyebrow m-0">{profile.location} · {profile.institutionShort}</p>
+            <h1 class="mt-2 mb-1.5 font-serif text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+              {profile.displayName}
+            </h1>
+            <p class="m-0 font-sans text-base font-medium text-[var(--accent)] sm:text-lg">
+              {profile.headline}
+            </p>
           </div>
 
           <p class="mt-5 text-base leading-relaxed text-[var(--text-secondary)]">

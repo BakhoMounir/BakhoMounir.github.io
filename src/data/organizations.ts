@@ -30,16 +30,6 @@ export const organizations: Record<string, OrganizationRecord> = {
     darkBackplate: true,
     location: 'Guangzhou, China',
   },
-  act: {
-    id: 'act',
-    name: 'Advanced Computer Technology (ACT)',
-    shortName: 'ACT Egypt',
-    officialUrl: 'https://www.act.eg/',
-    logoPath: '/images/logos/act-egypt.webp',
-    logoSourceUrl: 'https://www.act.eg/assets/logo-CjmJZDEs.webp',
-    darkBackplate: false,
-    location: 'Giza, Egypt',
-  },
   cib: {
     id: 'cib',
     name: 'Commercial International Bank (CIB)',
@@ -94,6 +84,9 @@ export const organizations: Record<string, OrganizationRecord> = {
     name: 'Association for Computational Linguistics (ACL)',
     shortName: 'ACL',
     officialUrl: 'https://aclanthology.org/',
+    logoPath: '/images/logos/acl.png',
+    logoSourceUrl: 'User-supplied official ACL Anthology mark',
+    darkBackplate: false,
   },
 };
 

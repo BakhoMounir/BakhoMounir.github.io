@@ -125,20 +125,6 @@ export const experienceItems: ExperienceItem[] = [
     ],
   },
   {
-    id: 'act-intern',
-    role: 'POS Installer Intern — POS Services Delivery Department',
-    organization: 'Advanced Computer Technology (ACT)',
-    organizationId: 'act',
-    location: 'Giza, Egypt',
-    period: 'July 2024',
-    group: 'professional',
-    summary:
-      'One-month summer internship in the POS Services Delivery Department through the ACT Summer Internship Program.',
-    highlights: [
-      'Designed complete point-of-sale systems and installed and configured the hardware and software for each setup.',
-    ],
-  },
-  {
     id: 'ieee-instructor',
     role: 'AI Instructor & Member',
     organization: 'IEEE Student Branch, Elsewedy University of Technology',

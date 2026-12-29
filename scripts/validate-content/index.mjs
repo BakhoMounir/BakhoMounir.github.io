@@ -50,6 +50,9 @@ const scanDir = (dir) => {
       if (/\bTODO\b|\bFIXME\b|Lorem ipsum/i.test(content)) {
         errors.push(`Unfinished placeholder/TODO found in: ${path.relative(root, full)}`);
       }
+      if (/Advanced Computer Technology|POS Installer|point-of-sale|act-intern|act-egypt|pos-terminal/i.test(content)) {
+        errors.push(`Removed ACT/POS reference found in: ${path.relative(root, full)}`);
+      }
     }
   }
 };

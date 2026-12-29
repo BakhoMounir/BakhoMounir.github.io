@@ -30,7 +30,7 @@ export const profile: ProfileConfig = {
   initials: 'BR',
   headline: 'AI Engineer & Undergraduate Researcher',
   shortBio:
-    'I started by designing and installing point-of-sale systems in Egypt. Today, I study how AI systems behave under different workloads. At Elsewedy University of Technology, I work on efficient Transformer inference, Arabic language processing, and AI-assisted cloud deployment.',
+    'I study how language models handle Arabic and how to make them run efficiently. At Elsewedy University of Technology, I work on Transformer inference, translation error detection, and deciding when software should call a language model.',
   portraitPath: '/images/bakhom-ramzy-portrait.webp',
   portraitWidth: 136,
   portraitHeight: 137,

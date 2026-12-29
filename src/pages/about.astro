@@ -8,13 +8,6 @@ import { withBase } from '@utils/url';
 
 const journeySteps = [
   {
-    period: 'July 2024',
-    title: 'POS Installer Intern — Advanced Computer Technology (ACT)',
-    orgId: 'act',
-    summary: 'Designed complete point-of-sale systems and installed and configured the hardware and software for each setup in Giza, Egypt.',
-    href: '/experience#act-intern',
-  },
-  {
     period: 'Completed May 2025',
     title: 'Data Science Trainee — Digital Egypt Pioneers Program (DEPI)',
     orgId: 'mcit',
@@ -36,10 +29,17 @@ const journeySteps = [
     href: '/education#international-experience',
   },
   {
+    period: '2026 · ArabicNLP 2026',
+    title: 'REGLAT Shared-Task Publication (ACL Anthology)',
+    orgId: 'acl',
+    summary: 'Second-author paper on two-stage CAMeLBERT-DA and MARBERTv2 ensembles for dialectal Arabic MT error localization.',
+    href: '/research/arabic-machine-translation',
+  },
+  {
     period: '2026–Present',
-    title: 'Efficient ML Systems, Arabic NLP & CloudPilot Research',
+    title: 'Efficient Transformer Inference & CloudPilot Research',
     orgId: 'sutech',
-    summary: 'Published first-author DistilBERT INT8 research at ICAAD 2026, second-author ArabicNLP 2026 paper, and developing CloudPilot.',
+    summary: 'Published first-author DistilBERT INT8 research at ICAAD 2026 and developing CloudPilot for selective LLM deployment planning.',
     href: '/research',
   },
 ];
@@ -77,15 +77,15 @@ const journeySteps = [
         </div>
       </header>
 
-      <!-- First-Person Journey Narrative (ANTIGRAVITY.md) -->
+      <!-- First-Person Narrative (ANTIGRAVITY.md) -->
       <section class="prose-academic mt-8">
-        <h2>From point-of-sale systems to machine learning research</h2>
+        <h2>What changes when the workload changes?</h2>
 
         <p>
-          In July 2024, I designed complete point-of-sale systems at{' '}
-          <a href={withBase('/experience#act-intern')}>Advanced Computer Technology</a> in Giza,
-          Egypt. I worked on both sides of each installation, configuring the software and setting up
-          the hardware it ran on.
+          In my <a href={withBase('/research/efficient-transformer-inference')}>DistilBERT experiments</a>,
+          the same dynamic INT8 optimization that sped up a single prediction by 5.04× slowed down a
+          batch of 64 to 0.86× on the same 96-core CPU. That finding captures what I enjoy about
+          research: understanding where a method works, where it breaks down, and why.
         </p>
 
         <p>
@@ -105,12 +105,11 @@ const journeySteps = [
         </p>
 
         <p>
-          That connection between hardware and software runs through my research today. In my{' '}
-          <a href={withBase('/research/efficient-transformer-inference')}>DistilBERT experiments</a>,
-          a change in batch size turned a 5.04× speedup into a 0.86× slowdown on the same 96-core
-          CPU. In <a href={withBase('/research/cloudpilot')}>CloudPilot</a>, I ask when a cloud
-          deployment decision actually needs a language model rather than deterministic cross-layer
-          verification.
+          In our <a href={withBase('/research/arabic-machine-translation')}>Arabic translation research</a>,
+          I helped locate and classify errors in dialectal text. With{' '}
+          <a href={withBase('/research/cloudpilot')}>CloudPilot</a>, I am exploring a different
+          question: when can software make a reliable deployment decision without calling a language
+          model?
         </p>
 
         <p>
@@ -137,7 +136,7 @@ const journeySteps = [
       <!-- Chronological Journey with Institutional Marks -->
       <section class="mt-10 border-t border-[var(--border)] pt-9">
         <p class="eyebrow m-0">Chronological Journey</p>
-        <h2 class="mt-1.5">Hardware, Data, Systems &amp; Research</h2>
+        <h2 class="mt-1.5">Data, Systems, Language &amp; Research</h2>
         <ol class="mt-5 m-0 space-y-4 p-0 list-none">
           {journeySteps.map((step) => (
             <li class="surface-card p-4 sm:p-5">
